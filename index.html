@@ -1,0 +1,1389 @@
+<!doctype html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grafové algoritmy</title>
+<style>
+:root{--bg:#f6f5f1;--card:#ffffff;--ink:#1d2430;--soft:#5d6675;--line:#dcdfe5;--edge:#c5cad2;--a:#2f6fdb;--b:#e0733a;--hl:#e8b22e;--code:#f0f1f4;--chip:#eef2fa;--node:#b7bdc8;--rec:#3b5e9c;--vac:#2a9d6f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#13161b;--card:#1b1f26;--ink:#e8eaee;--soft:#9aa3b2;--line:#2c323c;--edge:#3b424e;--a:#6c9cf0;--b:#f0925e;--hl:#f2c14e;--code:#232831;--chip:#232a36;--node:#59616e;--rec:#8fb0e8;--vac:#4cc391}}
+:root[data-theme="dark"]{--bg:#13161b;--card:#1b1f26;--ink:#e8eaee;--soft:#9aa3b2;--line:#2c323c;--edge:#3b424e;--a:#6c9cf0;--b:#f0925e;--hl:#f2c14e;--code:#232831;--chip:#232a36;--node:#59616e;--rec:#8fb0e8;--vac:#4cc391}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:1180px;margin:0 auto;padding:18px 16px 48px}
+h1{font-size:clamp(26px,4vw,38px);line-height:1.1;margin:0 0 6px;letter-spacing:-.01em}
+.lead{font-size:clamp(16px,2vw,19px);color:var(--soft);max-width:900px;margin:0 0 14px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;padding:0;list-style:none}
+.facts li{background:var(--chip);border-radius:999px;padding:4px 12px;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 14px;cursor:pointer}
+.tab .tn{color:var(--soft);font-weight:500;margin-right:2px}
+.tab[aria-selected="true"] .tn{color:#fff;opacity:.8}
+.tab[aria-selected="true"]{background:var(--a);border-color:var(--a);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;grid-template-columns:1.45fr 1fr;gap:22px}
+.panel[hidden]{display:none}
+.panel>div{min-width:0}
+@media (max-width:820px){.panel{grid-template-columns:1fr!important}}
+svg{width:100%;height:auto;display:block}
+h2{font-size:22px;margin:0 0 6px}
+h3{font-size:19px;margin:34px 0 10px}
+p{margin:0 0 10px}
+.soft{color:var(--soft);font-size:14px}
+pre{background:var(--code);border-radius:10px;padding:10px 12px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;margin:10px 0;white-space:pre}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+button.go{font:inherit;font-weight:600;border:0;background:var(--ink);color:var(--bg);border-radius:9px;padding:7px 14px;cursor:pointer}
+button.go.alt{background:var(--chip);color:var(--ink)}
+button.go:disabled{opacity:.4;cursor:default}
+.status{min-height:72px;font-size:15px}
+.bars{margin-top:8px}
+.bar{display:grid;grid-template-columns:118px 1fr 52px;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.track{position:relative;height:14px;background:var(--chip);border-radius:7px;overflow:hidden}
+.fill{position:absolute;left:0;top:0;bottom:0;background:var(--a);border-radius:7px;transition:width .25s}
+.mark{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--b)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--soft)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.weeks{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+.wk{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px}
+.wk b{display:block;font-size:15px}
+.wk .n{color:var(--soft);font-size:12px;font-weight:600}
+.wk[data-open]{cursor:pointer}
+.wk.demo{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
+.wk .tag{font-size:11px;color:var(--a);font-weight:700}
+.score{display:flex;height:34px;border-radius:9px;overflow:hidden;font-size:13px;font-weight:600;color:#fff;margin:6px 0 8px}
+.score div{display:flex;align-items:center;justify-content:center;border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
+.kind.ok{color:var(--vac)}
+.kind.h{color:var(--b)}
+.kind{display:inline-block;font-size:12.5px;font-weight:600;color:var(--a);background:var(--chip);border-radius:6px;padding:2px 9px;margin:0 0 8px}
+footer{margin-top:30px;font-size:13px;color:var(--soft)}
+text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.halo{paint-order:stroke;stroke:var(--card);stroke-width:3.5px;stroke-linejoin:round}
+</style>
+</head>
+<body>
+<main>
+<h1>Grafové algoritmy <span style="font-weight:500;color:var(--soft)">(KMA/7GRAL)</span></h1>
+<p class="lead">Graf zachycuje objekty i vztahy mezi nimi. Předmět se věnuje klasickým grafovým algoritmům, analýze sítí a jejich implementaci v Pythonu.</p>
+<ul class="facts">
+<li>letní semestr</li><li>seminář 2 h týdně</li><li>4 kredity, zápočet</li><li>Python a NetworkX</li><li>navazuje na Teorii grafů</li><li>volně zapisovatelný</li>
+</ul>
+
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="false" data-p="t1"><span class="tn">1</span> Bludiště</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p1"><span class="tn">2</span> Nejkratší cesta</button>
+<button class="tab" role="tab" aria-selected="false" data-p="t3"><span class="tn">3</span> Maximální tok</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p4"><span class="tn">4</span> Obchodní cestující</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p2"><span class="tn">5</span> PageRank</button>
+<button class="tab" role="tab" aria-selected="false" data-p="t6"><span class="tn">6</span> Centralita</button>
+<button class="tab" role="tab" aria-selected="false" data-p="t7"><span class="tn">7</span> Obří komponenta</button>
+<button class="tab" role="tab" aria-selected="false" data-p="t8"><span class="tn">8</span> Shluky z kostry</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p3"><span class="tn">9</span> Komunity</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p5"><span class="tn">10–12</span> Epidemie</button>
+</div>
+
+<section class="panel" id="p1" hidden style="grid-template-columns:1.8fr 1fr">
+<div><svg id="map" viewBox="0 0 640 380" aria-label="Mapa měst a Dijkstrův algoritmus"></svg>
+<div class="key"><span><span class="dot" style="background:var(--a)"></span>vzdálenost už jistá</span><span><span class="dot" style="border:2px solid var(--a)"></span>zatím nejlepší známá</span><span><span class="dot" style="background:var(--hl)"></span>právě zpracované město</span></div></div>
+<div>
+<h2>Nejkratší cesta z Ostravy do Plzně</h2>
+<div><span class="kind">hladový algoritmus</span> <span class="kind ok">přesný: vždy nejkratší cesta</span></div>
+<p>Dijkstrův algoritmus vždy vezme nejbližší město, jehož vzdálenost ještě není jistá, prohlásí ji za jistou a zkusí přes něj zkrátit cestu k sousedům. Na stejném principu stojí hledání tras v navigacích.</p>
+<div class="btns"><button class="go" id="dGo">Spustit</button><button class="go alt" id="dReset">Znovu</button></div>
+<div class="status" id="dStatus">Na začátku je známá jen Ostrava: 0 km.</div>
+<pre id="dCode"></pre>
+<p class="soft">Délky jsou vzdušnou čarou mezi sousedními městy, spočítané ze zeměpisných souřadnic. Se skutečnou silniční sítí se pracuje stejně, jen s jinými čísly.</p>
+</div>
+</section>
+
+<section class="panel" id="p4" hidden>
+<div><svg id="tsp" viewBox="0 0 600 430" aria-label="Trasa obchodního cestujícího a algoritmus 2-opt"></svg></div>
+<div>
+<h2>Okružní trasa přes 120 míst</h2>
+<div><span class="kind">lokální prohledávání</span> <span class="kind h">heuristika: dobré řešení, optimum nezaručeno</span></div>
+<p>Kurýr má objet 120 adres a vrátit se. Různých okružních tras je asi 10<sup>196</sup>, takže je nelze všechny vyzkoušet.</p>
+<p>Algoritmus 2-opt začne z úplně náhodné trasy. Kdykoli najde dvě hrany, jejichž prohozením se trasa zkrátí, otočí úsek mezi nimi. Tím mizí i všechna křížení.</p>
+<div class="btns"><button class="go" id="tGo">Spustit 2-opt</button><button class="go alt" id="tReset">Nová náhodná místa</button></div>
+<div class="status" id="tStatus"></div>
+<pre id="tspCode"></pre>
+<p class="soft">Místa jsou náhodné body. 2-opt najde dobrou trasu, ne zaručeně nejkratší. V nejhorším případě je pro n bodů v rovině delší než optimum až řádově log n / log log n krát (Chandra, Karloff a Tovey 1999; Brodowsky a Hougardy 2021). Odhad z kostry výše platí pro konkrétní spočtenou trasu.</p>
+</div>
+</section>
+
+<section class="panel" id="p2" hidden>
+<div><svg id="pr" viewBox="0 0 600 420" aria-label="Náhodný chodec na síti přátelství"></svg></div>
+<div>
+<h2>Nejdůležitější členové sítě</h2>
+<div><span class="kind">náhodná procházka, iterační výpočet</span> <span class="kind h">odhad: podíl návštěv se blíží hodnotě PageRank</span></div>
+<p>Skutečná síť: 34 členů univerzitního karate klubu a 78 přátelství mezi nimi (Zachary, 1977). Chodec chodí po přátelstvích náhodně a s pravděpodobností 15 % skočí na náhodného člena. Čím častěji někoho navštíví, tím větší kroužek.</p>
+<p>Podíl návštěv se blíží hodnotě PageRank, podle které Google původně řadil webové stránky.</p>
+<div class="btns"><button class="go" id="wGo">Pustit chodce</button><button class="go alt" id="wFast">Zrychlit</button><button class="go alt" id="wReset">Znovu</button></div>
+<div class="soft" id="wSteps">kroků: 0</div>
+<div class="bars" id="bars"></div>
+<div class="key"><span><span class="dot" style="background:var(--a)"></span>podíl návštěv chodce</span><span><span class="dot" style="background:var(--b);border-radius:2px;width:4px"></span>PageRank z NetworkX</span></div>
+<pre id="prCode"></pre>
+</div>
+</section>
+
+<section class="panel" id="p3" hidden>
+<div><svg id="sp" viewBox="0 0 600 420" aria-label="Rozdělení karate klubu podle Fiedlerova vektoru"></svg>
+<div class="key" id="sKey" style="visibility:hidden"><span><span class="dot" style="background:var(--a)"></span>ve skutečnosti odešel s trenérem</span><span><span class="dot" style="background:var(--b)"></span>ve skutečnosti zůstal s předsedou</span></div></div>
+<div>
+<h2>Předpověď rozpadu klubu</h2>
+<div><span class="kind">spektrální metoda, mocninná iterace</span> <span class="kind h">heuristika: dělení podle vlastního vektoru</span></div>
+<p>Trenér a předseda téhož karate klubu se pohádali a klub se rozdělil na dva. Antropolog Wayne Zachary měl zaznamenaná přátelství z doby před rozpadem.</p>
+<p>Každý člen nejprve dostane náhodnou vodorovnou polohu. Pak se opakuje jednoduchý krok: každý se posune kousek ke svým přátelům a celá řada se vycentruje a natáhne zpět na stejnou šířku. Poloha se ustálí na takzvaném Fiedlerově vektoru Laplaceovy matice. Algoritmus o sporu nic neví, zná jen přátelství.</p>
+<div class="btns"><button class="go" id="sGo">Spustit iteraci</button><button class="go alt" id="sShow" disabled>Ukázat skutečnost</button><button class="go alt" id="sReset">Znovu</button></div>
+<div class="status" id="sStatus"></div>
+<pre id="spCode"></pre>
+</div>
+</section>
+
+<section class="panel" id="p5" hidden>
+<div><svg id="ep" viewBox="0 0 600 440" aria-label="Šíření nemoci po síti kontaktů"></svg>
+<div class="key"><span><span class="dot" style="background:var(--node)"></span>zdravý</span><span><span class="dot" style="background:var(--b)"></span>nemocný</span><span><span class="dot" style="background:var(--rec)"></span>uzdravený</span><span><span class="dot" style="background:var(--vac)"></span>očkovaný</span></div></div>
+<div>
+<h2>Koho očkovat</h2>
+<div><span class="kind">stochastická simulace (Monte Carlo)</span> <span class="kind h">odhad: průměr z 500 simulací</span></div>
+<p>Síť kontaktů 300 lidí podle modelu Barabási-Albert: většina má pár kontaktů, několik lidí velmi mnoho. Model SIR: nemocný každý den nakazí zdravého souseda s pravděpodobností 15 % a s pravděpodobností 30 % se uzdraví.</p>
+<p>Očkovací dávky stačí pro 10 % lidí. Rozhoduje, komu je dát.</p>
+<div class="btns"><button class="go alt" data-st="none">Bez očkování</button><button class="go alt" data-st="rand">Očkovat náhodně</button><button class="go alt" data-st="hub">Očkovat nejpropojenější</button></div>
+<div class="status" id="eStatus">Kliknutím na strategii se spustí epidemie ze tří nakažených.</div>
+<div class="bars" id="eBars"></div>
+<pre id="epCode"></pre>
+<p class="soft">Síť i průběh jsou simulované. Sloupce ukazují průměr z 500 simulací pro každou strategii, animace ukazuje jeden průběh blízký tomuto průměru.</p>
+</div>
+</section>
+
+<section class="panel" id="t1" hidden>
+<div><svg id="mz" viewBox="0 0 600 440" aria-label="Bludiště jako graf a prohledávání do šířky"></svg>
+<div class="key"><span><span class="dot" style="background:var(--a)"></span>prozkoumáno, tmavší je blíž ke startu</span><span><span class="dot" style="background:var(--hl)"></span>právě objevená vlna</span><span><span class="dot" style="background:var(--b)"></span>nejkratší cesta</span></div></div>
+<div>
+<h2>Cesta bludištěm</h2>
+<div><span class="kind">prohledávání do šířky (BFS)</span> <span class="kind ok">přesný: vždy nejkratší cesta</span></div>
+<p>Každá buňka bludiště je vrchol grafu. Sousední buňky, mezi kterými není zeď, spojuje hrana.</p>
+<p>Prohledávání do šířky (BFS) postupuje od startu po vlnách: nejdřív buňky ve vzdálenosti 1, pak 2 a tak dál. Když poprvé dorazí do cíle, má proto nejkratší cestu, i když bludištěm vede cest několik.</p>
+<div class="btns"><button class="go" id="mGo">Spustit</button><button class="go alt" id="mNew">Nové bludiště</button></div>
+<div class="status" id="mStatus"></div>
+<pre id="mCode"></pre>
+<p class="soft">Bludiště je náhodně generované: náhodné prohledávání do hloubky vytvoří kostru mřížky a odstraněním 10 dalších zdí vznikne několik různě dlouhých cest.</p>
+</div>
+</section>
+
+<section class="panel" id="t3" hidden>
+<div><svg id="fl" viewBox="0 0 600 440" aria-label="Maximální tok v síti silnic a minimální řez"></svg>
+<div class="key"><span><span class="dot" style="background:var(--a);border-radius:2px"></span>tok</span><span><span class="dot" style="background:var(--edge);border-radius:2px"></span>kapacita</span><span><span class="dot" style="background:var(--hl)"></span>nalezená cesta</span><span><span class="dot" style="background:var(--b)"></span>proti směru silnice, řez</span></div></div>
+<div>
+<h2>Kolik aut projede sítí silnic</h2>
+<div><span class="kind">zlepšující cesty (Edmonds-Karp)</span> <span class="kind ok">přesný: maximální tok</span></div>
+<p>Z města s do města t vede síť jednosměrných silnic, u každé je kapacita v autech za minutu. Algoritmus Ford-Fulkerson opakovaně hledá cestu z s do t, na které ještě zbývá volné místo, a pošle po ní tolik aut, kolik projde nejužším místem. Cesta smí vést i proti směru silnice, po které už auta jedou.</p>
+<p>Verze Edmonds-Karp hledá cestu prohledáváním do šířky. Když už žádná cesta nezbývá, vrcholy dosažitelné z s určují minimální řez: nejužší místo celé sítě.</p>
+<div class="btns"><button class="go" id="fGo">Spustit</button><button class="go alt" id="fReset">Znovu</button></div>
+<div class="status" id="fStatus"></div>
+<pre id="flCode"></pre>
+<p class="soft">Síť i kapacity jsou vymyšlené. Popisky hran udávají tok/kapacitu.</p>
+</div>
+</section>
+
+<section class="panel" id="t6" hidden>
+<div><svg id="t6svg" viewBox="0 0 600 430" aria-label="Mezilehlost ve sňatkové síti florentských rodin"></svg>
+<div class="key"><span><span class="dot" style="background:var(--b)"></span>právě zkoumaná dvojice rodin</span><span><span class="dot" style="background:var(--hl)"></span>její nejkratší cesty</span><span><span class="dot" style="background:var(--a)"></span>nasčítaná mezilehlost (velikost kroužku)</span></div></div>
+<div>
+<h2>Prostředníci mezi florentskými rodinami</h2>
+<div><span class="kind">BFS ze všech vrcholů (Brandesův algoritmus)</span> <span class="kind ok">přesný: mezilehlost všech vrcholů</span></div>
+<p>Mezilehlost (betweenness) rodiny udává, kolik nejkratších cest mezi dvojicemi ostatních rodin přes ni vede. Má-li dvojice několik stejně krátkých cest, dostane každá rodina jen podíl cest, na kterých leží.</p>
+<p>Animace prochází všechny dvojice rodin, zvýrazní jejich nejkratší cesty a přičte podíly rodinám uvnitř cest.</p>
+<div class="btns"><button class="go" id="t6Go">Spustit</button><button class="go alt" id="t6Reset">Znovu</button></div>
+<div class="status" id="t6Status"></div>
+<div class="bars" id="t6Bars"></div>
+<pre id="t6Code"></pre>
+<p class="soft">Data: sňatky mezi florentskými rodinami na počátku 15. století, které sestavil J. F. Padgett (Padgett a Ansell, Robust Action and the Rise of the Medici, 1400–1434, American Journal of Sociology 98(6), 1993). V NetworkX jako <code>nx.florentine_families_graph()</code>: 15 rodin a 20 spojení sňatkem.</p>
+</div>
+</section>
+
+<section class="panel" id="t7" hidden>
+<div><svg id="t7svg" viewBox="0 0 600 440" aria-label="Vznik obří komponenty v náhodném grafu"></svg>
+<div class="key"><span><span class="dot" style="background:var(--b)"></span>největší komponenta</span><span><span class="dot" style="background:var(--node)"></span>ostatní vrcholy</span><span><span class="dot" style="background:var(--soft);border-radius:1px;height:2px;width:14px;vertical-align:3px"></span>teorie pro velké n</span></div></div>
+<div>
+<h2>Vznik obří komponenty</h2>
+<div><span class="kind">union-find na náhodném grafu</span> <span class="kind ok">přesný: komponenty souvislosti</span></div>
+<p>Na začátku je 350 samostatných vrcholů. Do grafu se přidávají náhodné hrany jedna po druhé a struktura union-find průběžně sleduje komponenty souvislosti. Největší komponenta je oranžová.</p>
+<p>Pro velké n platí výsledek Erdőse a Rényiho z roku 1960. Při průměrném stupni pod 1 tvoří největší komponenta zanedbatelnou část grafu, nad 1 obsahuje kladný podíl všech vrcholů.</p>
+<div class="btns"><button class="go" id="t7Go">Přidávat hrany</button><button class="go alt" id="t7New">Nový náhodný graf</button></div>
+<div class="status" id="t7Status"></div>
+<pre id="t7Code"></pre>
+<p class="soft">Graf je náhodný, model G(n, m) s n = 350. Tenká čára v diagramu vpravo je teoretický podíl S pro velké n, řešení rovnice S = 1 − e<sup>−cS</sup>, kde c je průměrný stupeň.</p>
+</div>
+</section>
+
+<section class="panel" id="t8" hidden>
+<div><svg id="mstSvg" viewBox="0 0 600 430" aria-label="Shlukování bodů pomocí minimální kostry"></svg>
+<div class="key"><span><span class="dot" style="background:var(--node)"></span>bod</span><span><span class="dot" style="background:var(--soft);border-radius:2px;height:3px;vertical-align:3px"></span>hrana kostry</span><span><span class="dot" style="background:var(--hl);border-radius:2px;height:5px;vertical-align:2px"></span>právě přidaná nebo odebraná hrana</span></div></div>
+<div>
+<h2>Shluky z minimální kostry</h2>
+<div><span class="kind">hladový algoritmus (Kruskal)</span> <span class="kind h">kostra přesná, dělení na shluky heuristika</span></div>
+<p>Body tvoří tři tvary: dva do sebe zaklesnuté půlměsíce a kulatý shluk. Algoritmus dostane jen souřadnice bodů a má je rozdělit do skupin.</p>
+<p>Z bodů vznikne graf, ve kterém má hrana mezi dvěma body délku rovnou jejich vzdálenosti. Kruskalův algoritmus bere hrany od nejkratší a přidá každou, která spojuje dosud nepropojené body. Vznikne minimální kostra. Po odebrání jejích dvou nejdelších hran zůstanou tři části, a to jsou shluky.</p>
+<div class="btns"><button class="go" id="mstGo">Spustit</button><button class="go alt" id="mstNew">Nové body</button></div>
+<div class="status" id="mstStatus"></div>
+<pre id="mstCode"></pre>
+<p class="soft">Body jsou syntetické, náhodně vygenerované kolem dvou půlměsíců a jednoho kruhu. Při generování je známo, ze kterého tvaru bod pochází; algoritmus tuto informaci nemá. U některých nových bodů se tvary přiblíží natolik, že je kostra nerozdělí správně.</p>
+</div>
+</section>
+
+<h3>Obsah předmětu</h3>
+<div class="weeks" id="weeks"></div>
+
+<h3>Hodnocení</h3>
+<div class="score">
+<div style="flex:10;background:#5b7fbf">test 10</div><div style="flex:10;background:#5b7fbf">test 10</div><div style="flex:10;background:#5b7fbf">test 10</div><div style="flex:10;background:#3f9e7a">aktivita 10</div><div style="flex:60;background:#d0703f">závěrečný test 60</div>
+</div>
+<p>Tři průběžné testy, které mohou být i praktickými úlohami na počítači, aktivita na seminářích a písemný závěrečný test, celkem 100 bodů. K závěrečnému testu je potřeba aspoň 20 bodů z průběžné části. Zápočet je od 51 bodů, z toho aspoň 30 ze závěrečného testu.</p>
+<p class="soft">Předpoklady: základní pojmy teorie grafů, lineární algebry a pravděpodobnosti, jednoduché programy v Pythonu. Vyučovací jazyk: čeština, angličtina.</p>
+
+<footer>Literatura: Demel, Grafy a jejich aplikace (2002); Barabási, Network Science (2016); Hamilton, Graph Representation Learning (2020). Data sítě přátelství: W. W. Zachary, An Information Flow Model for Conflict and Fission in Small Groups, 1977; v NetworkX jako <code>nx.karate_club_graph()</code>.</footer>
+</main>
+
+<script>window.TEASER_HOOKS = [];</script>
+<script>
+const NS = 'http://www.w3.org/2000/svg';
+function el(tag, attrs, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+function txt(parent, x, y, s, attrs) { const t = el('text', Object.assign({ x, y }, attrs || {}), parent); t.textContent = s; return t; }
+const cssv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
+  if (b.dataset.p === 'p5' && typeof eInit === 'function') eInit();
+  document.querySelectorAll('.tab').forEach(x => x.setAttribute('aria-selected', x === b));
+  document.querySelectorAll('.panel').forEach(p => p.hidden = p.id !== b.dataset.p);
+});
+
+/* ---------- 1. Dijkstra on Czech cities ---------- */
+const CITY = {
+  'Ostrava': [49.835, 18.282, 'b'], 'Opava': [49.938, 17.903, 'a'], 'Olomouc': [49.594, 17.251, 'a', -34], 'Zlín': [49.226, 17.667, 'b'],
+  'Brno': [49.195, 16.607, 'b'], 'Jihlava': [49.396, 15.591, 'b'], 'Pardubice': [50.038, 15.779, 'b'], 'Hradec Králové': [50.209, 15.833, 'a', 22],
+  'Liberec': [50.767, 15.056, 'a'], 'Praha': [50.087, 14.421, 'b'], 'Ústí nad Labem': [50.660, 14.032, 'a'], 'Karlovy Vary': [50.231, 12.872, 'a'],
+  'Plzeň': [49.747, 13.378, 'b'], 'České Budějovice': [48.975, 14.474, 'b']
+};
+const ROAD = [['Ostrava', 'Opava'], ['Ostrava', 'Olomouc'], ['Ostrava', 'Zlín'], ['Opava', 'Olomouc'], ['Olomouc', 'Zlín'], ['Olomouc', 'Brno'], ['Zlín', 'Brno'],
+  ['Olomouc', 'Hradec Králové'], ['Brno', 'Pardubice'], ['Brno', 'Jihlava'], ['Jihlava', 'Pardubice'], ['Jihlava', 'České Budějovice'], ['Jihlava', 'Praha'],
+  ['Pardubice', 'Hradec Králové'], ['Pardubice', 'Praha'], ['Hradec Králové', 'Praha'], ['Hradec Králové', 'Liberec'], ['Liberec', 'Praha'],
+  ['Liberec', 'Ústí nad Labem'], ['Ústí nad Labem', 'Praha'], ['Ústí nad Labem', 'Karlovy Vary'], ['Praha', 'Plzeň'], ['Praha', 'České Budějovice'],
+  ['Plzeň', 'České Budějovice'], ['Plzeň', 'Karlovy Vary']];
+function km(a, b) { const R = 6371, r = Math.PI / 180, [la1, lo1] = CITY[a], [la2, lo2] = CITY[b];
+  const h = Math.sin((la2 - la1) * r / 2) ** 2 + Math.cos(la1 * r) * Math.cos(la2 * r) * Math.sin((lo2 - lo1) * r / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h))); }
+const W = ROAD.map(([a, b]) => km(a, b));
+const ADJ = {}; Object.keys(CITY).forEach(c => ADJ[c] = []);
+ROAD.forEach(([a, b], i) => { ADJ[a].push([b, W[i]]); ADJ[b].push([a, W[i]]); });
+const P = {}; for (const c in CITY) P[c] = [50 + (CITY[c][1] - 12.872) * 0.645 * 150, 42 + (50.767 - CITY[c][0]) * 150];
+const SRC = 'Ostrava', DST = 'Plzeň';
+function dijkstra() {
+  const N = Object.keys(CITY), dist = {}, prev = {}, done = new Set();
+  N.forEach(n => dist[n] = Infinity); dist[SRC] = 0;
+  const snaps = [{ dist: { ...dist }, prev: {}, done: new Set(), cur: null, rel: [] }];
+  while (true) {
+    let u = null; for (const n of N) if (!done.has(n) && (u === null || dist[n] < dist[u])) u = n;
+    done.add(u); const rel = [];
+    if (u !== DST) for (const [v, w] of ADJ[u]) { if (done.has(v)) continue; rel.push(v); if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; } }
+    snaps.push({ dist: { ...dist }, prev: { ...prev }, done: new Set(done), cur: u, rel });
+    if (u === DST) break;
+  }
+  const path = [DST]; while (path[0] !== SRC) path.unshift(prev[path[0]]);
+  return { snaps, path, total: dist[DST] };
+}
+const DJ = dijkstra();
+const ekey = (a, b) => a < b ? a + '|' + b : b + '|' + a;
+function drawMap(k, final) {
+  const svg = document.getElementById('map'); svg.innerHTML = '';
+  const s = DJ.snaps[k], A = cssv('--a'), B = cssv('--b'), E = cssv('--edge'), HL = cssv('--hl'), INK = cssv('--ink'), SOFT = cssv('--soft'), CARD = cssv('--card');
+  const tree = new Set(Object.keys(s.prev).filter(v => s.done.has(v)).map(v => ekey(v, s.prev[v])));
+  const rel = new Set(s.rel.map(v => ekey(v, s.cur)));
+  const pathE = new Set(); if (final) for (let i = 1; i < DJ.path.length; i++) pathE.add(ekey(DJ.path[i - 1], DJ.path[i]));
+  ROAD.forEach(([a, b], i) => {
+    const kk = ekey(a, b), [x1, y1] = P[a], [x2, y2] = P[b];
+    let col = E, w = 2;
+    if (tree.has(kk)) { col = A; w = 3; }
+    if (rel.has(kk)) { col = HL; w = 4; }
+    if (pathE.has(kk)) { col = B; w = 6; }
+    el('line', { x1, y1, x2, y2, stroke: col, 'stroke-width': w, 'stroke-linecap': 'round' }, svg);
+    txt(svg, (x1 + x2) / 2, (y1 + y2) / 2 + 3.5, W[i], { 'font-size': 10, fill: SOFT, 'text-anchor': 'middle', class: 'halo' });
+  });
+  for (const c in CITY) {
+    const [x, y] = P[c], d = s.dist[c], isDone = s.done.has(c), isCur = c === s.cur;
+    el('circle', { cx: x, cy: y, r: isCur ? 9 : 7, fill: isCur ? HL : (isDone ? A : CARD), stroke: d < Infinity ? A : E, 'stroke-width': 2.5 }, svg);
+    const up = CITY[c][2] === 'a', dy1 = up ? -13 : 22, dy2 = up ? -27 : 36;
+    txt(svg, x + (CITY[c][3] || 0), y + dy1, c, { 'font-size': 12.5, 'font-weight': 600, fill: INK, 'text-anchor': 'middle', class: 'halo' });
+    txt(svg, x + (CITY[c][3] || 0), y + dy2, d < Infinity ? d + ' km' : '?', { 'font-size': 12, 'font-weight': 600, fill: d < Infinity ? A : SOFT, 'text-anchor': 'middle', class: 'halo' });
+  }
+}
+let dk = 0, dTimer = null;
+function dStatus() {
+  const s = DJ.snaps[dk], st = document.getElementById('dStatus');
+  if (dk === 0) { st.textContent = 'Na začátku je známá jen Ostrava: 0 km.'; return; }
+  if (s.cur === DST) { st.innerHTML = '<b>Hotovo po ' + dk + ' krocích:</b> ' + DJ.path.join(', ') + ', celkem ' + DJ.total + ' km.'; return; }
+  st.innerHTML = 'Krok ' + dk + ': <b>' + s.cur + '</b>, vzdálenost ' + s.dist[s.cur] + ' km je jistá. Zkoušejí se cesty k sousedům: ' + (s.rel.length ? s.rel.join(', ') : 'žádné nové') + '.';
+}
+function dStep() { if (dk < DJ.snaps.length - 1) { dk++; drawMap(dk, DJ.snaps[dk].cur === DST); dStatus(); } if (dk >= DJ.snaps.length - 1) { clearInterval(dTimer); dTimer = null; document.getElementById('dGo').textContent = 'Spustit'; } }
+document.getElementById('dGo').onclick = function () {
+  if (dTimer) { clearInterval(dTimer); dTimer = null; this.textContent = 'Pokračovat'; return; }
+  if (dk >= DJ.snaps.length - 1) { dk = 0; }
+  this.textContent = 'Pozastavit'; dStep(); dTimer = setInterval(dStep, reduce ? 400 : 850);
+};
+document.getElementById('dReset').onclick = () => { clearInterval(dTimer); dTimer = null; dk = 0; document.getElementById('dGo').textContent = 'Spustit'; drawMap(0); dStatus(); };
+document.getElementById('dCode').textContent =
+`import networkx as nx
+G = nx.Graph()
+G.add_edge("Ostrava", "Olomouc", km=${W[1]})
+G.add_edge("Ostrava", "Opava", km=${W[0]})
+# ... dalších ${ROAD.length - 2} spojení
+nx.dijkstra_path(G, "Ostrava", "Plzeň", weight="km")
+# ${JSON.stringify(DJ.path.slice(0, 3)).slice(0, -1).replace(/,/g, ', ')},
+#  ${JSON.stringify(DJ.path.slice(3)).slice(1).replace(/,/g, ', ')}`;
+drawMap(0);
+
+/* ---------- Zachary karate club (NetworkX numbering 0..33) ---------- */
+const ZE1 = { 1: [2, 3, 4, 5, 6, 7, 8, 9, 11, 12, 13, 14, 18, 20, 22, 32], 2: [3, 4, 8, 14, 18, 20, 22, 31], 3: [4, 8, 9, 10, 14, 28, 29, 33], 4: [8, 13, 14],
+  5: [7, 11], 6: [7, 11, 17], 7: [17], 9: [31, 33, 34], 10: [34], 14: [34], 15: [33, 34], 16: [33, 34], 19: [33, 34], 20: [34], 21: [33, 34], 23: [33, 34],
+  24: [26, 28, 30, 33, 34], 25: [26, 28, 32], 26: [32], 27: [30, 34], 28: [34], 29: [32, 34], 30: [33, 34], 31: [33, 34], 32: [33, 34], 33: [34] };
+const KE = []; for (const a in ZE1) for (const b of ZE1[a]) KE.push([a - 1, b - 1]);
+const NK = 34, NB = [...Array(NK)].map(() => []); KE.forEach(([a, b]) => { NB[a].push(b); NB[b].push(a); });
+const HI = new Set([0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 13, 16, 17, 19, 21]); // club == "Mr. Hi" in NetworkX
+function layout(Wd, Ht) {
+  const r = rng(11); let p = [...Array(NK)].map(() => [r(), r()]); const k = Math.sqrt(1 / NK) * 0.9; let t = 0.1;
+  for (let it = 0; it < 600; it++) {
+    const d = p.map(() => [0, 0]);
+    for (let i = 0; i < NK; i++) for (let j = 0; j < i; j++) { const dx = p[i][0] - p[j][0], dy = p[i][1] - p[j][1], L = Math.max(1e-3, Math.hypot(dx, dy)), f = k * k / L;
+      d[i][0] += dx / L * f; d[i][1] += dy / L * f; d[j][0] -= dx / L * f; d[j][1] -= dy / L * f; }
+    for (const [i, j] of KE) { const dx = p[i][0] - p[j][0], dy = p[i][1] - p[j][1], L = Math.max(1e-3, Math.hypot(dx, dy)), f = L * L / k;
+      d[i][0] -= dx / L * f; d[i][1] -= dy / L * f; d[j][0] += dx / L * f; d[j][1] += dy / L * f; }
+    for (let i = 0; i < NK; i++) { const L = Math.max(1e-9, Math.hypot(d[i][0], d[i][1])), m = Math.min(L, t); p[i][0] += d[i][0] / L * m; p[i][1] += d[i][1] / L * m; }
+    t = Math.max(0.002, t * 0.992);
+  }
+  if (p[0][0] > p[33][0]) p = p.map(([x, y]) => [-x, y]);
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+  return p.map(([x, y]) => [40 + (x - x0) / (x1 - x0) * (Wd - 80), 40 + (y - y0) / (y1 - y0) * (Ht - 80)]);
+}
+const LAY = layout(600, 420);
+const ROLE = { 0: 'trenér', 33: 'předseda' };
+
+/* PageRank by power iteration, alpha 0.85, unweighted */
+const PR = (() => { let x = Array(NK).fill(1 / NK); for (let it = 0; it < 200; it++) { const y = Array(NK).fill(0.15 / NK);
+  for (let u = 0; u < NK; u++) for (const v of NB[u]) y[v] += 0.85 * x[u] / NB[u].length; x = y; } return x; })();
+const TOP = [...Array(NK).keys()].sort((a, b) => PR[b] - PR[a]).slice(0, 5);
+const PRMAX = PR[TOP[0]] * 1.15;
+document.getElementById('bars').innerHTML = TOP.map(v =>
+  `<div class="bar"><span>uzel ${v}${ROLE[v] ? ' (' + ROLE[v] + ')' : ''}</span><div class="track"><div class="fill" id="f${v}" style="width:0"></div><div class="mark" style="left:${PR[v] / PRMAX * 100}%"></div></div><span id="s${v}">0 %</span></div>`).join('');
+document.getElementById('prCode').textContent =
+`import networkx as nx
+G = nx.karate_club_graph()   # 34 členů, ${KE.length} přátelství
+pr = nx.pagerank(G, alpha=0.85, weight=None)
+sorted(pr, key=pr.get, reverse=True)[:5]
+# ${JSON.stringify(TOP).replace(/,/g, ', ')}`;
+
+let visits = Array(NK).fill(0), total = 0, cur = 0, prevN = null, wTimer = null, fast = false; const wr = rng(5);
+function drawPR() {
+  const svg = document.getElementById('pr'); svg.innerHTML = '';
+  const A = cssv('--a'), E = cssv('--edge'), HL = cssv('--hl'), INK = cssv('--ink'), CARD = cssv('--card');
+  for (const [a, b] of KE) el('line', { x1: LAY[a][0], y1: LAY[a][1], x2: LAY[b][0], y2: LAY[b][1], stroke: E, 'stroke-width': 1.3 }, svg);
+  if (prevN !== null && prevN !== cur && !fast) el('line', { x1: LAY[prevN][0], y1: LAY[prevN][1], x2: LAY[cur][0], y2: LAY[cur][1], stroke: HL, 'stroke-width': 4, 'stroke-linecap': 'round' }, svg);
+  for (let v = 0; v < NK; v++) {
+    const sh = total ? visits[v] / total : 0, r = total ? 3 + 120 * sh : 6;
+    el('circle', { cx: LAY[v][0], cy: LAY[v][1], r, fill: total ? A : CARD, 'fill-opacity': 0.85, stroke: A, 'stroke-width': 1.5 }, svg);
+  }
+  for (const v in ROLE) { const r = total ? 3 + 120 * visits[v] / total : 6; txt(svg, LAY[v][0], LAY[v][1] - r - 6, ROLE[v], { 'font-size': 13, 'font-weight': 600, fill: INK, 'text-anchor': 'middle', class: 'halo' }); }
+  el('circle', { cx: LAY[cur][0], cy: LAY[cur][1], r: 9, fill: 'none', stroke: HL, 'stroke-width': 4 }, svg);
+  document.getElementById('wSteps').textContent = 'kroků: ' + total.toLocaleString('cs-CZ');
+  for (const v of TOP) { const sh = total ? visits[v] / total : 0; document.getElementById('f' + v).style.width = (sh / PRMAX * 100) + '%';
+    document.getElementById('s' + v).textContent = (sh * 100).toFixed(1).replace('.', ',') + ' %'; }
+}
+function hop() { prevN = cur; cur = wr() < 0.15 ? Math.floor(wr() * NK) : NB[cur][Math.floor(wr() * NB[cur].length)]; visits[cur]++; total++; }
+function wTick() { const n = fast ? 400 : 1; for (let i = 0; i < n; i++) hop(); drawPR(); }
+function wStart() { clearInterval(wTimer); wTimer = setInterval(wTick, fast ? 60 : (reduce ? 200 : 380)); document.getElementById('wGo').textContent = 'Pozastavit'; }
+document.getElementById('wGo').onclick = function () { if (wTimer) { clearInterval(wTimer); wTimer = null; this.textContent = 'Pokračovat'; } else wStart(); };
+document.getElementById('wFast').onclick = function () { fast = !fast; this.textContent = fast ? 'Zpomalit' : 'Zrychlit'; if (wTimer || fast) wStart(); };
+document.getElementById('wReset').onclick = () => { clearInterval(wTimer); wTimer = null; fast = false; visits.fill(0); total = 0; cur = 0; prevN = null;
+  document.getElementById('wGo').textContent = 'Pustit chodce'; document.getElementById('wFast').textContent = 'Zrychlit'; drawPR(); };
+drawPR();
+
+/* ---------- 4. Fiedler vector by iteration: x <- x - L x / 18, re-center, re-scale ---------- */
+const ITER = 300, EPS = 1 / 18;
+const XS = (() => {
+  const r = rng(3), norm = v => { const m = v.reduce((a, b) => a + b, 0) / NK, w = v.map(z => z - m), n = Math.hypot(...w); return w.map(z => z / n); };
+  let x = norm([...Array(NK)].map(() => r())); const out = [x];
+  for (let k = 0; k < ITER; k++) { const y = x; x = norm(y.map((yi, i) => yi + EPS * NB[i].reduce((a, j) => a + y[j] - yi, 0))); out.push(x); }
+  return out;
+})();
+const SGN = XS[ITER][0] > 0 ? -1 : 1;              // draw the trainer's side on the left
+const FV = XS[ITER].map(z => SGN * z);
+const WRONG = [...Array(NK).keys()].filter(v => (FV[v] < 0) !== HI.has(v));
+const FM = Math.max(...FV.map(Math.abs)) * 1.12, fx = z => 300 + Math.max(-1.08, Math.min(1.08, SGN * z / FM)) * 255;
+let sK = -1, sE = 0, sReveal = false, sAnim = null;
+function drawSP() {
+  const svg = document.getElementById('sp'); svg.innerHTML = '';
+  const A = cssv('--a'), B = cssv('--b'), E = cssv('--edge'), INK = cssv('--ink'), SOFT = cssv('--soft'), NODE = cssv('--node');
+  const e = sK === 0 ? sE * sE * (3 - 2 * sE) : 1;
+  const pos = LAY.map(([x, y], v) => sK < 0 ? [x, y] : [x + (fx(XS[sK][v]) - x) * e, y]);
+  if (sReveal) {
+    el('rect', { x: 0, y: 0, width: 300, height: 420, fill: A, 'fill-opacity': 0.07 }, svg);
+    el('rect', { x: 300, y: 0, width: 300, height: 420, fill: B, 'fill-opacity': 0.07 }, svg);
+  }
+  if (sK >= 0) {
+    el('line', { x1: 300, y1: 30, x2: 300, y2: 412, stroke: SOFT, 'stroke-width': 1.5, 'stroke-dasharray': '5 5', opacity: e }, svg);
+    txt(svg, 12, 22, 'iterace ' + sK, { 'font-size': 14, 'font-weight': 700, fill: INK });
+    txt(svg, 292, 22, sReveal ? 'odhad: s trenérem' : 'záporné', { 'font-size': 12, fill: SOFT, 'text-anchor': 'end', opacity: e });
+    txt(svg, 308, 22, sReveal ? 'odhad: s předsedou' : 'kladné', { 'font-size': 12, fill: SOFT, opacity: e });
+  }
+  for (const [a, b] of KE) el('line', { x1: pos[a][0], y1: pos[a][1], x2: pos[b][0], y2: pos[b][1], stroke: E, 'stroke-width': 1.2, opacity: sK < 0 ? 1 : 0.5 }, svg);
+  for (let v = 0; v < NK; v++) {
+    el('circle', { cx: pos[v][0], cy: pos[v][1], r: 7, fill: sReveal ? (HI.has(v) ? A : B) : NODE, stroke: cssv('--card'), 'stroke-width': 1.5 }, svg);
+    if (sReveal && WRONG.includes(v)) el('circle', { cx: pos[v][0], cy: pos[v][1], r: 12, fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-dasharray': '3 3' }, svg);
+  }
+  for (const v in ROLE) txt(svg, pos[v][0], pos[v][1] - 13, ROLE[v], { 'font-size': 13, 'font-weight': 600, fill: INK, 'text-anchor': 'middle', class: 'halo' });
+}
+function sStatus() {
+  const st = document.getElementById('sStatus');
+  document.getElementById('sKey').style.visibility = sReveal ? 'visible' : 'hidden';
+  document.getElementById('sShow').disabled = !(sK === ITER && !sReveal);
+  if (sK < 0) st.textContent = 'Šedé uzly: rozdělení zatím není známé, k dispozici jsou jen přátelství.';
+  else if (sReveal) st.innerHTML = 'Barva ukazuje, kam kdo skutečně odešel. <b>Správně odhadnuto ' + (NK - WRONG.length) + ' z ' + NK + ' členů</b>' +
+    (WRONG.length ? ' (chybně ' + (WRONG.length > 1 ? 'uzly ' : 'uzel ') + WRONG.join(' a ') + ', zakroužkované).' : '.');
+  else if (sK < ITER) st.innerHTML = 'Iterace ' + sK + ': každý člen se posune kousek ke svým přátelům, pak se řada vycentruje a natáhne.';
+  else st.innerHTML = 'Po ' + ITER + ' iteracích se poloha ustálila. Znaménko rozdělí členy na dvě skupiny.';
+}
+document.getElementById('sGo').onclick = () => {
+  if (sAnim) return; sReveal = false; sK = 0; sE = 0;
+  const t0 = performance.now(), T1 = reduce ? 1 : 900, T2 = reduce ? 1 : 7000;
+  const f = now => {
+    const t = now - t0;
+    if (t < T1) { sK = 0; sE = t / T1; }
+    else { sE = 1; sK = Math.min(ITER, Math.round(ITER * ((t - T1) / T2) ** 2)); }
+    drawSP(); sStatus();
+    sAnim = sK < ITER ? requestAnimationFrame(f) : null;
+  };
+  sAnim = requestAnimationFrame(f);
+};
+document.getElementById('sShow').onclick = () => { sReveal = true; drawSP(); sStatus(); };
+document.getElementById('sReset').onclick = () => { if (sAnim) cancelAnimationFrame(sAnim); sAnim = null; sK = -1; sReveal = false; drawSP(); sStatus(); };
+document.getElementById('spCode').textContent =
+`import numpy as np, networkx as nx
+G = nx.karate_club_graph()
+L = nx.laplacian_matrix(G, weight=None).toarray()
+x = np.random.rand(34)                # náhodný začátek
+for _ in range(${ITER}):
+    x = x - L @ x / 18                # kousek k přátelům
+    x = x - x.mean()                  # vycentrovat
+    x = x / np.linalg.norm(x)         # natáhnout
+# totéž přímo: nx.fiedler_vector(G, weight=None)`;
+drawSP(); sStatus();
+
+/* ---------- 2. Travelling salesman: 2-opt from a random tour ---------- */
+const TN = 120;
+let TP, TT, tMoves, tL0, tLast, tAnim = null, tDone, tSeed = 21;
+const td = (a, b) => Math.hypot(TP[a][0] - TP[b][0], TP[a][1] - TP[b][1]);
+const tLen = () => TT.reduce((s, v, i) => s + td(v, TT[(i + 1) % TN]), 0);
+function tInit() {
+  const r = rng(tSeed); TP = [...Array(TN)].map(() => [25 + r() * 550, 45 + r() * 370]);
+  TT = [...Array(TN).keys()]; for (let i = TN - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [TT[i], TT[j]] = [TT[j], TT[i]]; }
+  tMoves = 0; tL0 = tLen(); tLast = null; tDone = false; tI = 0;
+}
+let tI = 0;
+function tMove() {               // first improving 2-opt move, scanning on from where the last one was found
+  for (let c = 0; c < TN; c++, tI = (tI + 1) % (TN - 2)) {
+    const i = tI;
+    for (let j = i + 2; j < TN - (i === 0 ? 1 : 0); j++) {
+      const a = TT[i], b = TT[i + 1], cc = TT[j], e = TT[(j + 1) % TN];
+      if (td(a, cc) + td(b, e) < td(a, b) + td(cc, e) - 1e-9) {
+        for (let x = i + 1, y = j; x < y; x++, y--) [TT[x], TT[y]] = [TT[y], TT[x]];
+        tMoves++; tLast = [[a, cc], [b, e]]; tI = (i + 1) % (TN - 2); return true;
+      }
+    }
+  }
+  return false;
+}
+function mstLen() {            // Prim on the complete graph; every tour minus one edge is a spanning tree, so optimum > MST
+  const inT = Array(TN).fill(false), best = Array(TN).fill(Infinity); best[0] = 0; let L = 0;
+  for (let k = 0; k < TN; k++) { let u = -1; for (let v = 0; v < TN; v++) if (!inT[v] && (u < 0 || best[v] < best[u])) u = v;
+    inT[u] = true; L += best[u]; for (let v = 0; v < TN; v++) if (!inT[v]) best[v] = Math.min(best[v], td(u, v)); }
+  return L;
+}
+function crossings() {
+  const seg = TT.map((v, i) => [TP[v], TP[TT[(i + 1) % TN]]]); let n = 0;
+  const ccw = (A, B, C) => (C[1] - A[1]) * (B[0] - A[0]) > (B[1] - A[1]) * (C[0] - A[0]);
+  for (let i = 0; i < TN; i++) for (let j = i + 2; j < TN; j++) { if (i === 0 && j === TN - 1) continue;
+    const [A, B] = seg[i], [C, D] = seg[j]; if (ccw(A, C, D) !== ccw(B, C, D) && ccw(A, B, C) !== ccw(A, B, D)) n++; }
+  return n;
+}
+function drawTSP() {
+  const svg = document.getElementById('tsp'); svg.innerHTML = '';
+  const A = cssv('--a'), B = cssv('--b'), INK = cssv('--ink'), SOFT = cssv('--soft');
+  const pts = TT.map(v => TP[v].join(',')).join(' ');
+  el('polygon', { points: pts, fill: tDone ? A : 'none', 'fill-opacity': 0.08, stroke: A, 'stroke-width': 1.8, 'stroke-linejoin': 'round' }, svg);
+  if (tLast && !tDone) for (const [a, b] of tLast) el('line', { x1: TP[a][0], y1: TP[a][1], x2: TP[b][0], y2: TP[b][1], stroke: B, 'stroke-width': 4.5, 'stroke-linecap': 'round' }, svg);
+  for (const [x, y] of TP) el('circle', { cx: x, cy: y, r: 3.6, fill: INK }, svg);
+  const L = tLen(), pct = Math.round(100 * L / tL0);
+  txt(svg, 12, 24, 'délka trasy: ' + pct + ' % původní', { 'font-size': 15, 'font-weight': 700, fill: INK });
+  el('rect', { x: 300, y: 13, width: 280, height: 12, rx: 6, fill: cssv('--chip') }, svg);
+  el('rect', { x: 300, y: 13, width: 280 * L / tL0, height: 12, rx: 6, fill: tDone ? A : B }, svg);
+  txt(svg, 12, 422, 'zlepšení: ' + tMoves, { 'font-size': 12, fill: SOFT });
+}
+function tStatus() {
+  const st = document.getElementById('tStatus');
+  if (!tMoves) st.textContent = 'Náhodná trasa: ' + crossings().toLocaleString('cs-CZ') + ' křížení.';
+  else if (!tDone) st.innerHTML = 'Zlepšení ' + tMoves + ': dvě oranžové hrany jsou nové, úsek mezi nimi se otočil.';
+  else st.innerHTML = '<b>Hotovo po ' + tMoves + ' zlepšeních.</b> Trasa je ' + (tL0 / tLen()).toFixed(1).replace('.', ',') + 'krát kratší než náhodná a nemá ' +
+    (crossings() === 0 ? 'jediné křížení.' : 'skoro žádné křížení.') +
+    ' Minimální kostra má délku ' + Math.round(100 * mstLen() / tLen()) + ' % této trasy a optimum je vždy delší než kostra, takže trasa je nejvýše o ' +
+    Math.round(100 * (tLen() / mstLen() - 1)) + ' % delší než nejkratší možná.';
+}
+document.getElementById('tGo').onclick = () => {
+  if (tAnim) return; if (tDone) { tSeed++; tInit(); }
+  let f0 = 0;
+  const f = () => {                                  // slow at first, then faster
+    const k = reduce ? 100000 : Math.min(40, 1 + Math.floor(f0 / 12)); f0++;
+    for (let i = 0; i < k; i++) if (!tMove()) { tDone = true; break; }
+    drawTSP(); tStatus(); tAnim = tDone ? null : requestAnimationFrame(f);
+  };
+  tAnim = requestAnimationFrame(f);
+};
+document.getElementById('tReset').onclick = () => { if (tAnim) cancelAnimationFrame(tAnim); tAnim = null; tSeed++; tInit(); drawTSP(); tStatus(); };
+document.getElementById('tspCode').textContent =
+`def two_opt(t, d):                   # t = pořadí míst
+    zlepseno = True
+    while zlepseno:
+        zlepseno = False
+        for i in range(len(t) - 2):
+            for j in range(i + 2, len(t) - (i == 0)):
+                a, b, c, e = t[i], t[i+1], t[j], t[(j+1) % len(t)]
+                if d(a, c) + d(b, e) < d(a, b) + d(c, e):
+                    t[i+1:j+1] = t[i+1:j+1][::-1]   # otočit úsek
+                    zlepseno = True
+    return t`;
+tInit(); drawTSP(); tStatus();
+
+/* ---------- 5. SIR epidemic on a Barabási-Albert network, three vaccination strategies ---------- */
+const EN = 300, EB = 0.15, EG = 0.3, EV = 30;
+const ENB = (() => { const r = rng(1), nb = [...Array(EN)].map(() => []), rep = [];
+  for (let i = 0; i <= 2; i++) for (let j = 0; j < i; j++) { nb[i].push(j); nb[j].push(i); rep.push(i, j); }
+  for (let v = 3; v < EN; v++) { const t = new Set(); while (t.size < 2) t.add(rep[Math.floor(r() * rep.length)]); for (const u of t) { nb[v].push(u); nb[u].push(v); rep.push(u, v); } }
+  return nb; })();
+const EDEG = ENB.map(a => a.length), EHUB = [...Array(EN).keys()].sort((a, b) => EDEG[b] - EDEG[a]).slice(0, EV);
+// node positions: force-directed layout computed once in advance (same graph, seed 4), rounded to pixels
+const ELAY = [[402,234],[383,180],[354,194],[307,260],[260,235],[385,214],[335,224],[411,158],[258,152],[355,252],[474,179],[177,217],[244,196],[218,223],[171,227],[276,158],[422,205],[233,312],[161,180],[186,126],[380,293],[296,157],[233,298],[173,252],[267,312],[441,184],[426,284],[312,316],[304,291],[453,276],[331,312],[210,163],[516,318],[362,192],[305,143],[285,104],[428,119],[378,103],[316,273],[450,231],[403,246],[132,299],[366,324],[255,306],[327,40],[321,247],[109,293],[129,266],[225,202],[412,200],[203,202],[388,162],[327,108],[255,274],[292,187],[336,276],[164,221],[337,121],[461,220],[349,380],[330,162],[431,258],[289,172],[446,218],[437,200],[218,111],[447,108],[435,136],[373,306],[238,370],[312,180],[296,112],[240,269],[398,142],[456,189],[146,136],[365,260],[356,352],[448,245],[135,236],[524,234],[333,207],[238,170],[270,298],[482,100],[131,180],[238,81],[485,200],[163,203],[159,250],[285,130],[234,68],[326,362],[381,257],[350,267],[163,169],[314,138],[397,84],[360,362],[401,333],[432,90],[339,298],[502,228],[162,285],[392,122],[365,370],[452,169],[264,267],[493,184],[233,144],[509,196],[275,274],[418,305],[452,260],[462,325],[490,132],[505,95],[386,273],[421,174],[221,236],[146,269],[182,316],[503,149],[474,118],[182,139],[210,252],[428,322],[336,346],[313,297],[346,124],[176,112],[166,294],[343,367],[492,247],[387,355],[498,290],[167,236],[169,271],[105,318],[456,202],[160,312],[107,241],[457,299],[200,174],[404,305],[320,317],[339,51],[343,146],[365,70],[274,208],[451,373],[464,158],[547,217],[271,383],[503,310],[332,87],[319,345],[235,285],[230,162],[300,87],[259,88],[359,285],[340,188],[542,162],[403,103],[480,238],[528,296],[55,228],[281,403],[198,338],[121,350],[232,89],[518,213],[299,333],[267,188],[210,272],[201,316],[157,145],[412,344],[430,235],[362,63],[281,323],[218,265],[82,236],[372,137],[494,160],[345,82],[340,323],[315,361],[445,135],[80,219],[480,222],[254,129],[504,116],[438,295],[342,256],[415,123],[176,71],[100,262],[407,170],[393,263],[227,343],[522,138],[147,122],[381,372],[370,40],[530,247],[145,197],[210,185],[306,198],[205,238],[318,409],[372,178],[529,267],[401,65],[417,379],[45,245],[127,86],[258,249],[513,176],[458,345],[413,269],[191,306],[368,99],[382,334],[224,124],[375,201],[550,81],[272,357],[304,123],[147,154],[256,176],[141,164],[286,49],[129,107],[518,369],[188,367],[442,320],[299,348],[175,160],[367,153],[250,341],[101,162],[463,387],[255,285],[140,227],[79,148],[211,93],[425,72],[538,115],[73,255],[199,145],[211,288],[250,189],[266,344],[260,223],[309,64],[279,118],[481,314],[216,149],[398,324],[192,182],[289,360],[352,162],[298,390],[190,287],[245,397],[433,153],[184,85],[268,71],[204,301],[580,220],[294,209],[413,218],[296,419],[140,282],[483,149],[554,279],[316,425],[250,108],[386,43],[501,257],[210,396],[448,55],[352,110],[183,202],[109,219],[469,255],[283,255],[295,236],[474,276],[20,290],[109,132],[108,196],[67,179],[362,230],[446,94],[233,219],[320,227],[75,318]];
+function eVac(st, r) {
+  if (st === 'hub') return new Set(EHUB);
+  if (st === 'rand') { const p = [...Array(EN).keys()]; for (let i = 0; i < EV; i++) { const j = i + Math.floor(r() * (EN - i)); [p[i], p[j]] = [p[j], p[i]]; } return new Set(p.slice(0, EV)); }
+  return new Set();
+}
+function eRun(vac, r, keep) {           // one SIR run; with keep, every day's state is stored for the animation
+  const S = new Set([...Array(EN).keys()].filter(v => !vac.has(v))), sv = [...S], I = new Set(); const R = new Set(), days = [];
+  while (I.size < 3) I.add(sv[Math.floor(r() * sv.length)]); I.forEach(v => S.delete(v));
+  if (keep) days.push([new Set(I), new Set(R)]);
+  while (I.size) {
+    const nove = new Set(); for (const u of I) for (const v of ENB[u]) if (S.has(v) && r() < EB) nove.add(v);
+    const uz = [...I].filter(() => r() < EG);
+    nove.forEach(v => S.delete(v)); uz.forEach(u => { I.delete(u); R.add(u); }); nove.forEach(v => I.add(v));
+    if (keep) days.push([new Set(I), new Set(R)]);
+  }
+  return keep ? days : R.size;
+}
+const ENAMES = { none: 'bez očkování', rand: 'náhodně', hub: 'nejpropojenější' };
+let EMEAN = null;
+function eInit() {
+  if (EMEAN) return;
+  EMEAN = (() => { const r = rng(7), m = {}; for (const st in ENAMES) { let s = 0; for (let k = 0; k < 500; k++) s += eRun(eVac(st, r), r); m[st] = s / 500; } return m; })();
+document.getElementById('eBars').innerHTML = Object.keys(ENAMES).map(st =>
+  `<div class="bar"><span>${ENAMES[st]}</span><div class="track"><div class="fill" style="width:${EMEAN[st] / EN * 100}%;background:var(--b)"></div></div><span>${(EMEAN[st] / EN * 100).toFixed(0)} %</span></div>`).join('') +
+  '<div class="soft">podíl lidí, kteří nemoc prodělali, průměr z 500 simulací</div>';
+}
+let eDays = null, eVacSet = new Set(), eDay = 0, eTimer = null, eSt = null;
+function drawEP() {
+  const svg = document.getElementById('ep'); svg.innerHTML = '';
+  const E = cssv('--edge'), B = cssv('--b'), NODE = cssv('--node'), REC = cssv('--rec'), VAC = cssv('--vac'), INK = cssv('--ink');
+  const [I, R] = eDays ? eDays[eDay] : [new Set(), new Set()];
+  ENB.forEach((a, i) => a.forEach(j => { if (j < i) el('line', { x1: ELAY[i][0], y1: ELAY[i][1], x2: ELAY[j][0], y2: ELAY[j][1], stroke: (I.has(i) && I.has(j)) ? B : E, 'stroke-width': 0.7, opacity: 0.7 }, svg); }));
+  for (let v = 0; v < EN; v++) {
+    const col = eVacSet.has(v) ? VAC : I.has(v) ? B : R.has(v) ? REC : NODE;
+    el('circle', { cx: ELAY[v][0], cy: ELAY[v][1], r: 2.2 + Math.sqrt(EDEG[v]) * 0.9, fill: col, stroke: cssv('--card'), 'stroke-width': 0.8 }, svg);
+  }
+  if (eDays) txt(svg, 12, 22, 'den ' + eDay + ' · nemocní ' + I.size + ' · prodělali ' + (I.size + R.size) + ' z ' + EN, { 'font-size': 14, 'font-weight': 700, fill: INK });
+}
+document.querySelectorAll('#p5 button[data-st]').forEach(b => b.onclick = () => {
+  clearInterval(eTimer); eSt = b.dataset.st;
+  document.querySelectorAll('#p5 button[data-st]').forEach(x => x.classList.toggle('alt', x !== b));
+  eInit(); for (let sd = 12; ; sd++) { const r = rng(sd); eVacSet = eVac(eSt, r); eDays = eRun(eVacSet, r, true);
+    if (Math.abs(eDays[eDays.length - 1][1].size - EMEAN[eSt]) <= 0.05 * EMEAN[eSt] + 2) break; }
+  eDay = 0; drawEP();
+  document.getElementById('eStatus').textContent = 'Strategie: ' + ENAMES[eSt] + '.';
+  eTimer = setInterval(() => {
+    if (eDay < eDays.length - 1) { eDay++; drawEP(); }
+    else { clearInterval(eTimer); const n = eDays[eDay][1].size;
+      document.getElementById('eStatus').innerHTML = '<b>Konec epidemie po ' + eDay + ' dnech.</b> Nemoc prodělalo ' + n + ' z ' + EN + ' lidí (strategie: ' + ENAMES[eSt] + ').'; }
+  }, reduce ? 60 : 260);
+});
+document.getElementById('epCode').textContent =
+`import random, networkx as nx
+G = nx.barabasi_albert_graph(300, 2)
+hubs = sorted(G, key=G.degree, reverse=True)[:30]
+
+def sir(G, ockovani, beta=0.15, gamma=0.3):
+    S = set(G) - set(ockovani)
+    I = set(random.sample(sorted(S), 3)); S -= I; R = 0
+    while I:
+        nove = {v for u in I for v in G[u]
+                if v in S and random.random() < beta}
+        uzdr = {u for u in I if random.random() < gamma}
+        S -= nove; I = (I - uzdr) | nove; R += len(uzdr)
+    return R          # kolik lidí nemoc prodělalo`;
+drawEP();
+
+/* ---------- syllabus ---------- */
+const WEEKS = [
+  ['1', 'Grafy v Pythonu', 'reprezentace grafů, komponenty, NetworkX', 't1'],
+  ['2', 'Nejkratší cesty', 'Dijkstra, Bellman-Ford, Floyd-Warshall, A*', 'p1'],
+  ['3', 'Toky a párování', 'maximální tok, maďarská metoda, stabilní párování', 't3'],
+  ['4', 'NP-těžké úlohy', 'obchodní cestující, barvení, hladové algoritmy, lokální prohledávání', 'p4'],
+  ['5', 'Náhodné procházky a PageRank', 'Markovovy řetězce, stacionární rozdělení', 'p2'],
+  ['6', 'Charakteristiky sítí', 'stupně, shlukovací koeficient, centrality', 't6'],
+  ['7', 'Modely sítí', 'náhodné grafy, malý svět, bezškálové sítě, robustnost', 't7'],
+  ['8', 'Grafy z dat', 'podobnostní a kNN grafy, shlukování kostrou', 't8'],
+  ['9', 'Spektrální metody a komunity', 'Laplaceova matice, Fiedlerův vektor, modularita', 'p3'],
+  ['10–12', 'Dvě až tři témata na výběr', 'šíření epidemií, predikce hran a doporučování, node2vec, grafové neuronové sítě', 'p5']
+];
+document.getElementById('weeks').innerHTML = WEEKS.map(([n, t, d, demo]) =>
+  `<div class="wk${demo ? ' demo' : ''}"${demo ? ' data-open="' + demo + '"' : ''}><span class="n">${n.includes('–') ? 'témata ' + n : 'téma ' + n}</span>${demo ? ' <span class="tag">otevřít ukázku</span>' : ''}<b>${t}</b>${d}</div>`).join('');
+
+document.querySelectorAll('.wk[data-open]').forEach(c => c.onclick = () => { document.querySelector('.tab[data-p="' + c.dataset.open + '"]').click(); document.querySelector('.tabs').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+/* demo state for previews */
+if (location.hash === '#demo') { for (let i = 0; i < 9; i++) dStep(); for (let i = 0; i < 20; i++) wTick(); fast = true; for (let i = 0; i < 25; i++) wTick(); sK = ITER; sReveal = true; drawSP(); sStatus(); while (tMove()); tDone = true; drawTSP(); tStatus(); document.querySelector('#p5 button[data-st="hub"]').click(); }
+
+/* redraw on theme change */
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawMap(dk, DJ.snaps[dk].cur === DST); drawPR(); drawSP(); drawTSP(); drawEP(); });
+</script>
+<script>
+/* ---------- t1. Maze as a graph, solved by breadth-first search ---------- */
+(() => {
+  const W = 25, H = 17, N = W * H, S = 22, X0 = 25, Y0 = 40, EXTRA = 10;
+  const START = 0, GOAL = N - 1;                       // cell id = y * W + x; start top left, goal bottom right
+  let seed = 7, M = null, R = null, k = -1, phase = 0, pk = 0, timer = null, running = false;
+
+  const nbrs = c => { const x = c % W, y = (c / W) | 0, o = [];
+    if (x > 0) o.push(c - 1); if (x < W - 1) o.push(c + 1); if (y > 0) o.push(c - W); if (y < H - 1) o.push(c + W); return o; };
+
+  function build(sd) {                                 // randomized depth-first search gives a spanning tree of the grid
+    const r = rng(sd), open = [...Array(N)].map(() => new Set()), seen = new Uint8Array(N), stack = [START];
+    seen[START] = 1;
+    while (stack.length) {
+      const c = stack[stack.length - 1], fr = nbrs(c).filter(v => !seen[v]);
+      if (!fr.length) { stack.pop(); continue; }
+      const v = fr[Math.floor(r() * fr.length)];
+      open[c].add(v); open[v].add(c); seen[v] = 1; stack.push(v);
+    }
+    const walls = [];                                  // interior walls left after the tree
+    for (let c = 0; c < N; c++) for (const v of nbrs(c)) if (v > c && !open[c].has(v)) walls.push([c, v]);
+    for (let i = 0; i < EXTRA; i++) {                  // remove a few more walls so that several routes exist
+      const j = i + Math.floor(r() * (walls.length - i)); [walls[i], walls[j]] = [walls[j], walls[i]];
+      const [a, b] = walls[i]; open[a].add(b); open[b].add(a);
+    }
+    return { open, walls: walls.slice(EXTRA) };
+  }
+
+  function bfs(open) {                                 // layer by layer until the layer that contains the goal
+    const dist = new Int32Array(N).fill(-1), par = new Int32Array(N).fill(-1), layers = [[START]], cum = [1];
+    dist[START] = 0;
+    while (dist[GOAL] < 0) {
+      const nx = [];
+      for (const u of layers[layers.length - 1]) for (const v of open[u]) if (dist[v] < 0) { dist[v] = dist[u] + 1; par[v] = u; nx.push(v); }
+      layers.push(nx); cum.push(cum[cum.length - 1] + nx.length);
+    }
+    const path = [GOAL]; while (path[path.length - 1] !== START) path.push(par[path[path.length - 1]]);
+    return { dist, path, D: layers.length - 1, cum };   // path runs from the goal back to the start
+  }
+
+  const cx = c => X0 + (c % W) * S + S / 2, cy = c => Y0 + ((c / W) | 0) * S + S / 2;
+  const cell = c => '(' + (c % W) + ', ' + ((c / W) | 0) + ')';
+
+  function draw() {
+    const svg = document.getElementById('mz'); if (!svg || !M) return; svg.innerHTML = '';
+    const A = cssv('--a'), B = cssv('--b'), HL = cssv('--hl'), INK = cssv('--ink'), SOFT = cssv('--soft');
+    if (k >= 0) for (let c = 0; c < N; c++) {
+      const d = R.dist[c]; if (d < 0 || d > k) continue;
+      const front = phase === 0 && d === k;
+      el('rect', { x: X0 + (c % W) * S, y: Y0 + ((c / W) | 0) * S, width: S, height: S, fill: front ? HL : A,
+        'fill-opacity': front ? 0.95 : (0.66 - 0.44 * d / R.D).toFixed(3), 'shape-rendering': 'crispEdges' }, svg);
+    }
+    const pts = [cx(GOAL) + ',' + (Y0 + H * S + 4)].concat(R ? R.path.slice(0, pk).map(c => cx(c) + ',' + cy(c)) : []);
+    if (R && pk === R.path.length) pts.push(cx(START) + ',' + (Y0 - 4));
+    if (pk > 0) el('polyline', { points: pts.join(' '), fill: 'none', stroke: B,
+      'stroke-width': 7, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }, svg);
+    let d = '';
+    for (let c = 0; c < N; c++) {
+      const x = X0 + (c % W) * S, y = Y0 + ((c / W) | 0) * S;
+      if (c % W < W - 1 && !M.open[c].has(c + 1)) d += 'M' + (x + S) + ' ' + y + 'v' + S;
+      if (c < N - W && !M.open[c].has(c + W)) d += 'M' + x + ' ' + (y + S) + 'h' + S;
+    }
+    d += 'M' + (X0 + S) + ' ' + Y0 + 'H' + (X0 + W * S) + 'V' + (Y0 + H * S) + 'M' + (X0 + (W - 1) * S) + ' ' + (Y0 + H * S) + 'H' + X0 + 'V' + Y0;
+    el('path', { d, fill: 'none', stroke: INK, 'stroke-width': 2.4, 'stroke-linecap': 'square' }, svg);
+    txt(svg, cx(START), Y0 - 9, 'start', { 'font-size': 13, 'font-weight': 700, fill: INK, 'text-anchor': 'middle' });
+    txt(svg, cx(GOAL), Y0 + H * S + 19, 'cíl', { 'font-size': 13, 'font-weight': 700, fill: INK, 'text-anchor': 'middle' });
+    let top;
+    if (k < 0) top = 'bludiště ' + W + ' × ' + H + ' = ' + N + ' buněk';
+    else if (phase === 0) top = 'vzdálenost ' + k + ' · prozkoumáno ' + R.cum[k] + (R.cum[k] === 1 ? ' buňka' : R.cum[k] < 5 ? ' buňky' : ' buněk');
+    else top = 'nejkratší cesta ' + R.D + ' kroků · prozkoumáno ' + R.cum[R.D] + ' z ' + N + ' buněk';
+    txt(svg, X0 + W * S, 25, top, { 'font-size': 14, 'font-weight': 700, fill: k < 0 ? SOFT : INK, 'text-anchor': 'end' });
+  }
+
+  function status() {
+    const st = document.getElementById('mStatus'); if (!st) return;
+    if (k < 0) st.textContent = 'Hledání začne ve startu vlevo nahoře. Cíl je vpravo dole.';
+    else if (k === 0) st.textContent = 'Vzdálenost 0: zatím je známý jen start.';
+    else if (phase === 0) st.innerHTML = 'Vzdálenost ' + k + ': žlutě jsou buňky, které prohledávání právě objevilo. Každá je o krok dál než předchozí vlna.';
+    else if (phase === 1) st.innerHTML = 'Cíl je ve vzdálenosti ' + R.D + '. Cesta se skládá zpět od cíle: každá buňka si pamatuje, odkud byla objevena.';
+    else st.innerHTML = '<b>Nejkratší cesta má ' + R.D + ' kroků.</b> Prohledávání do té doby prozkoumalo ' + R.cum[R.D] + ' z ' + N + ' buněk.';
+  }
+
+  function code() {
+    const pre = document.getElementById('mCode'); if (!pre) return;
+    const [a, b] = M.walls[0];
+    pre.textContent =
+`import networkx as nx
+G = nx.grid_2d_graph(${W}, ${H})      # vrcholy (x, y)
+steny = [(${cell(a)}, ${cell(b)})]
+# ... dalších ${M.walls.length - 1} zdí mezi sousedními buňkami
+G.remove_edges_from(steny)        # zeď ruší hranu
+start, cil = (0, 0), (${W - 1}, ${H - 1})
+cesta = nx.shortest_path(G, start, cil)  # BFS
+vzd = nx.shortest_path_length(G, start)  # BFS
+D = len(cesta) - 1                       # ${R.D}
+n = sum(d <= D for d in vzd.values())    # ${R.cum[R.D]}`;
+  }
+
+  function delay() {                                   // whole wave about 9 s, path about 1.5 s
+    if (phase === 0) return reduce ? 30 : Math.max(60, Math.min(400, Math.round(9000 / R.D)));
+    return reduce ? 10 : Math.round(1500 / (R.D + 1));
+  }
+  function tick() {
+    if (phase === 0) { if (k < R.D) k++; else { phase = 1; pk = 1; } }
+    else if (phase === 1) { if (pk < R.path.length) pk++; else phase = 2; }
+    draw(); status();
+    if (phase === 2) { stop(); document.getElementById('mGo').textContent = 'Spustit'; return; }
+    timer = setTimeout(tick, delay());
+  }
+  function stop() { clearTimeout(timer); timer = null; running = false; }
+  function reset() { k = -1; phase = 0; pk = 0; }
+  function fresh() { stop(); M = build(seed); R = bfs(M.open); reset(); draw(); status(); code();
+    const g = document.getElementById('mGo'); if (g) g.textContent = 'Spustit'; }
+
+  function open() {
+    if (M) return;
+    fresh();
+    document.getElementById('mGo').onclick = function () {
+      if (running) { stop(); this.textContent = 'Pokračovat'; return; }
+      if (phase === 2) reset();
+      running = true; this.textContent = 'Pozastavit'; tick();
+    };
+    document.getElementById('mNew').onclick = () => { seed++; fresh(); };
+  }
+
+  (window.TEASER_HOOKS = window.TEASER_HOOKS || []).push({ id: 't1', open, redraw: draw });
+})();
+</script>
+<script>
+/* ---------- 3. Maximum flow (Edmonds-Karp) and minimum cut on an invented road network ---------- */
+(() => {
+  // vertex positions in the 600 x 440 view; s left, t right
+  const V = { s: [42, 235], a: [165, 110], b: [165, 235], c: [165, 360], d: [300, 75], e: [300, 185], f: [300, 295], g: [300, 405],
+    h: [435, 110], i: [435, 235], j: [435, 360], t: [558, 235] };
+  // directed edges [from, to, capacity]; this order is also the scan order of the breadth-first search
+  const E = [['s', 'a', 7], ['s', 'b', 5], ['s', 'c', 7], ['a', 'd', 8], ['b', 'f', 6], ['c', 'f', 3], ['c', 'g', 5], ['d', 'h', 7],
+    ['e', 'h', 5], ['e', 'i', 5], ['f', 'i', 4], ['f', 'j', 8], ['g', 'j', 5], ['h', 't', 8], ['i', 't', 9], ['j', 't', 3],
+    ['a', 'b', 9], ['b', 'c', 9], ['e', 'd', 4], ['f', 'e', 8]];
+  const RN = 13, AR = 9;                              // node radius, arrow length
+
+  function edmondsKarp() {
+    const flow = E.map(() => 0), steps = [];
+    for (;;) {
+      const prev = { s: null }, q = ['s'];
+      while (q.length && !('t' in prev)) {
+        const u = q.shift();
+        E.forEach(([x, y, c], k) => {
+          if (x === u && !(y in prev) && flow[k] < c) { prev[y] = [k, 1, u]; q.push(y); }
+          else if (y === u && !(x in prev) && flow[k] > 0) { prev[x] = [k, -1, u]; q.push(x); }
+        });
+      }
+      if (!('t' in prev)) return { steps, flow, reach: new Set(Object.keys(prev)) };
+      const path = []; for (let v = 't'; v !== 's';) { const [k, d, u] = prev[v]; path.unshift([k, d]); v = u; }
+      const push = Math.min(...path.map(([k, d]) => d > 0 ? E[k][2] - flow[k] : flow[k]));
+      const before = flow.slice(); path.forEach(([k, d]) => { flow[k] += d * push; });
+      const nodes = ['s']; path.forEach(([k, d]) => nodes.push(d > 0 ? E[k][1] : E[k][0]));
+      steps.push({ path, push, nodes, before, after: flow.slice(), total: steps.reduce((s, x) => s + x.push, 0) + push });
+    }
+  }
+
+  let R = null, fk = 0, fTimer = null;              // R: precomputed run; fk: current frame
+  // frames: 0 start; 2m+1 path of augmentation m found; 2m+2 flow pushed; last = minimum cut
+  const nFrames = () => 2 * R.steps.length + 2;
+  const aut = n => n + (n === 1 ? ' auto' : n >= 2 && n <= 4 ? ' auta' : ' aut');
+  const few = n => n >= 2 && n <= 4;                // Czech verb agreement: 2 to 4 take the plural
+  const cutEdges = () => E.map((e, k) => k).filter(k => R.reach.has(E[k][0]) && !R.reach.has(E[k][1]));
+
+  function frameState(k) {
+    const last = nFrames() - 1;
+    if (k === 0) return { flow: E.map(() => 0), total: 0 };
+    if (k === last) { const st = R.steps[R.steps.length - 1]; return { flow: st.after, total: st.total, cut: true }; }
+    const m = Math.floor((k - 1) / 2), st = R.steps[m], pushed = k % 2 === 0;
+    return { flow: pushed ? st.after : st.before, total: pushed ? st.total : st.total - st.push, step: st, pushed };
+  }
+
+  function draw() {
+    if (!R) return;
+    const svg = document.getElementById('fl'); svg.innerHTML = '';
+    const A = cssv('--a'), B = cssv('--b'), HL = cssv('--hl'), INK = cssv('--ink'), SOFT = cssv('--soft'), CARD = cssv('--card');
+    const S = frameState(fk), onPath = {};
+    if (S.step) S.step.path.forEach(([k, d]) => { onPath[k] = d; });
+    const cut = S.cut ? new Set(cutEdges()) : new Set();
+    if (S.cut) for (const v of R.reach) el('circle', { cx: V[v][0], cy: V[v][1], r: 34, fill: A, opacity: 0.14 }, svg);
+    const geo = E.map(([x, y, c]) => {
+      const [x1, y1] = V[x], [x2, y2] = V[y], L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L;
+      return { x1: x1 + ux * RN, y1: y1 + uy * RN, x2: x2 - ux * (RN + AR), y2: y2 - uy * (RN + AR), ux, uy, tx: x2 - ux * RN, ty: y2 - uy * RN, w: 3 + 1.4 * c };
+    });
+    // layer 1: highlights (found path, backward use, cut)
+    E.forEach((e, k) => {
+      const g = geo[k];
+      if (k in onPath) el('line', { x1: g.x1, y1: g.y1, x2: g.tx, y2: g.ty, stroke: onPath[k] > 0 ? HL : B, 'stroke-width': g.w + 9,
+        'stroke-linecap': 'round', opacity: 0.9 }, svg);
+      if (cut.has(k)) el('line', { x1: g.x1, y1: g.y1, x2: g.tx, y2: g.ty, stroke: B, 'stroke-width': g.w + 11, 'stroke-linecap': 'round', opacity: 0.9 }, svg);
+    });
+    // layer 2: pipes (capacity), flow fill, arrow heads
+    E.forEach(([x, y, c], k) => {
+      const g = geo[k], f = S.flow[k];
+      el('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, stroke: cssv('--edge'), 'stroke-width': g.w }, svg);
+      if (f > 0) el('line', { x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, stroke: A, 'stroke-width': 3 + 1.4 * f }, svg);
+      const px = -g.uy, py = g.ux, hw = Math.max(6, g.w / 2 + 2), bx = g.tx - g.ux * AR, by = g.ty - g.uy * AR;
+      el('polygon', { points: [g.tx, g.ty, bx + px * hw, by + py * hw, bx - px * hw, by - py * hw].join(','), fill: f > 0 ? A : SOFT }, svg);
+    });
+    // layer 3: labels flow/capacity
+    E.forEach(([x, y, c], k) => {
+      const g = geo[k], mx = (g.x1 + g.tx) / 2, my = (g.y1 + g.ty) / 2 + 4.5;
+      const changed = S.pushed && S.step.before[k] !== S.step.after[k];
+      txt(svg, mx, my, S.flow[k] + '/' + c, { 'font-size': 13, 'font-weight': changed || cut.has(k) ? 800 : 600,
+        fill: changed ? A : INK, 'text-anchor': 'middle', class: 'halo' });
+    });
+    // layer 4: vertices
+    for (const v in V) {
+      const [x, y] = V[v], inS = S.cut && R.reach.has(v), big = v === 's' || v === 't';
+      el('circle', { cx: x, cy: y, r: big ? RN + 3 : RN, fill: inS ? A : CARD, stroke: inS ? A : SOFT, 'stroke-width': 2 }, svg);
+      txt(svg, x, y + 5, v, { 'font-size': big ? 16 : 14, 'font-weight': 700, fill: inS ? CARD : INK, 'text-anchor': 'middle' });
+    }
+    txt(svg, V.s[0], V.s[1] - 26, 'zdroj', { 'font-size': 12, fill: SOFT, 'text-anchor': 'middle', class: 'halo' });
+    txt(svg, V.t[0], V.t[1] - 26, 'stok', { 'font-size': 12, fill: SOFT, 'text-anchor': 'middle', class: 'halo' });
+    let head = 'celkový tok: ' + S.total;
+    if (S.cut) head += '   ·   kapacita řezu: ' + cutEdges().reduce((s, k) => s + E[k][2], 0);
+    txt(svg, 12, 24, head, { 'font-size': 16, 'font-weight': 700, fill: INK });
+  }
+
+  function status() {
+    const st = document.getElementById('fStatus'), S = frameState(fk), n = R.steps.length;
+    if (fk === 0) { st.textContent = 'Na začátku žádná auta nejedou. Celkový tok je 0.'; return; }
+    if (S.cut) {
+      const ce = cutEdges(), cap = ce.reduce((s, k) => s + E[k][2], 0);
+      st.innerHTML = '<b>Maximální tok je ' + aut(S.total) + ' za minutu, po ' + n + ' cestách.</b> Z s už nevede žádná cesta s volným místem. ' +
+        'Modře jsou vrcholy, kam se z s ještě dá dojít. Silnice z nich ven (oranžově) tvoří minimální řez s kapacitou ' +
+        ce.map(k => E[k][2]).join(' + ') + ' = ' + cap + (cap === S.total ? ', což je přesně maximální tok.' : '.');
+      return;
+    }
+    const m = Math.floor((fk - 1) / 2) + 1, step = S.step, back = step.path.filter(([k, d]) => d < 0);
+    if (!S.pushed) {
+      let s = 'Cesta ' + m + ' z ' + n + ': prohledávání do šířky našlo nejkratší cestu ' + step.nodes.join(', ') + ', na které zbývá volné místo (žlutě). ';
+      back.forEach(([k]) => { s += 'Úsek z ' + E[k][1] + ' do ' + E[k][0] + ' vede proti směru silnice z ' + E[k][0] + ' do ' + E[k][1] +
+        ', po které už ' + (few(step.before[k]) ? 'jedou ' : 'jede ') + aut(step.before[k]) + ' (oranžově). '; });
+      st.innerHTML = s + 'Nejužší místo propustí ' + aut(step.push) + ' za minutu.';
+    } else {
+      let s = 'Po cestě se ' + (few(step.push) ? 'pošlou ' : 'pošle ') + aut(step.push) + ' za minutu. ';
+      back.forEach(([k]) => {
+        const x = E[k][0], y = E[k][1], iy = step.nodes.indexOf(y), ix = step.nodes.indexOf(x);
+        s += 'Tok na silnici z ' + x + ' do ' + y + ' se tím o ' + step.push + ' sníží: do ' + y + ' místo toho přijedou auta z ' + step.nodes[iy - 1] +
+          ' a auta z ' + x + ' pojedou do ' + step.nodes[ix + 1] + '. ';
+      });
+      st.innerHTML = s + 'Celkový tok je <b>' + S.total + '</b>.';
+    }
+  }
+
+  const show = () => { draw(); status(); };
+  function stepF() {
+    if (fk < nFrames() - 1) { fk++; show(); }
+    if (fk >= nFrames() - 1) { clearInterval(fTimer); fTimer = null; document.getElementById('fGo').textContent = 'Spustit'; }
+  }
+  function init() {
+    if (R) return;
+    R = edmondsKarp();
+    document.getElementById('fGo').onclick = function () {
+      if (fTimer) { clearInterval(fTimer); fTimer = null; this.textContent = 'Pokračovat'; return; }
+      if (fk >= nFrames() - 1) fk = 0;
+      this.textContent = 'Pozastavit'; stepF(); if (fTimer === null && fk < nFrames() - 1) fTimer = setInterval(stepF, reduce ? 500 : 1100);
+    };
+    document.getElementById('fReset').onclick = () => { clearInterval(fTimer); fTimer = null; fk = 0; document.getElementById('fGo').textContent = 'Spustit'; show(); };
+    const q = s => '"' + s + '"';
+    document.getElementById('flCode').textContent =
+`import networkx as nx
+G = nx.DiGraph()
+G.add_edge("s", "a", kapacita=${E[0][2]})
+G.add_edge("s", "b", kapacita=${E[1][2]})
+# ... dalších ${E.length - 2} silnic
+tok = nx.maximum_flow_value(G, "s", "t", capacity="kapacita",
+                            flow_func=nx.flow.edmonds_karp)
+rez, (S, T) = nx.minimum_cut(G, "s", "t", capacity="kapacita")
+# tok = rez = ${R.steps[R.steps.length - 1].total}, S = {${[...R.reach].map(q).join(', ')}}`;
+    show();
+  }
+  (window.TEASER_HOOKS = window.TEASER_HOOKS || []).push({ id: 't3', open: init, redraw: draw,
+    seek: k => { init(); fk = Math.max(0, Math.min(k, nFrames() - 1)); show(); } });
+})();
+</script>
+<script>
+/* ---------- 6. Betweenness centrality on the Florentine marriage network (Padgett) ---------- */
+(() => {
+  // edge list exactly as nx.florentine_families_graph() in NetworkX 3.6.1
+  const EDGES = [['Acciaiuoli', 'Medici'], ['Albizzi', 'Ginori'], ['Albizzi', 'Guadagni'], ['Albizzi', 'Medici'], ['Barbadori', 'Castellani'],
+    ['Barbadori', 'Medici'], ['Bischeri', 'Guadagni'], ['Bischeri', 'Peruzzi'], ['Bischeri', 'Strozzi'], ['Castellani', 'Peruzzi'],
+    ['Castellani', 'Strozzi'], ['Guadagni', 'Lamberteschi'], ['Guadagni', 'Tornabuoni'], ['Medici', 'Ridolfi'], ['Medici', 'Salviati'],
+    ['Medici', 'Tornabuoni'], ['Pazzi', 'Salviati'], ['Peruzzi', 'Strozzi'], ['Ridolfi', 'Strozzi'], ['Ridolfi', 'Tornabuoni']];
+  // drawing positions (pixels) and label side: 1 below the node, -1 above
+  const POS = {
+    Pazzi: [55, 120, 1], Salviati: [150, 165, 1], Acciaiuoli: [215, 60, -1], Medici: [255, 195, 1], Ginori: [400, 55, -1],
+    Albizzi: [365, 135, -1], Barbadori: [165, 300, 1], Tornabuoni: [345, 230, 1], Guadagni: [460, 200, -1], Lamberteschi: [545, 130, -1],
+    Ridolfi: [300, 300, 1], Castellani: [255, 395, 1], Strozzi: [380, 330, 1], Bischeri: [505, 300, 1], Peruzzi: [430, 400, 1]
+  };
+  const N = Object.keys(POS).sort(), n = N.length, ix = {}; N.forEach((v, i) => ix[v] = i);
+  const NB = N.map(() => []); EDGES.forEach(([a, b]) => { NB[ix[a]].push(ix[b]); NB[ix[b]].push(ix[a]); });
+  const DEG = NB.map(a => a.length);
+
+  // breadth-first search from every node: distance and number of shortest paths
+  const D = [], S = [];
+  for (let s = 0; s < n; s++) {
+    const d = Array(n).fill(-1), sg = Array(n).fill(0), q = [s]; d[s] = 0; sg[s] = 1;
+    for (let h = 0; h < q.length; h++) { const u = q[h]; for (const w of NB[u]) {
+      if (d[w] < 0) { d[w] = d[u] + 1; q.push(w); }
+      if (d[w] === d[u] + 1) sg[w] += sg[u]; } }
+    D.push(d); S.push(sg);
+  }
+  // one pair: every inner node on a shortest s-t path gets sigma_sv * sigma_vt / sigma_st
+  function pairInfo(s, t) {
+    const d = D[s][t], sig = S[s][t], inner = [], edges = [];
+    for (let v = 0; v < n; v++) if (v !== s && v !== t && D[s][v] + D[v][t] === d) inner.push([v, S[s][v] * S[t][v], sig]);
+    EDGES.forEach(([a, b]) => { const u = ix[a], w = ix[b];
+      if (D[s][u] + 1 + D[w][t] === d || D[s][w] + 1 + D[u][t] === d) edges.push([u, w]); });
+    return { s, t, d, sig, inner, edges };
+  }
+  // Brandes (2001) accumulation, used as an independent check of the pair-by-pair sum
+  function brandes() {
+    const cb = Array(n).fill(0);
+    for (let s = 0; s < n; s++) {
+      const st = [], P = N.map(() => []), sg = Array(n).fill(0), d = Array(n).fill(-1), q = [s]; sg[s] = 1; d[s] = 0;
+      for (let h = 0; h < q.length; h++) { const v = q[h]; st.push(v); for (const w of NB[v]) {
+        if (d[w] < 0) { q.push(w); d[w] = d[v] + 1; }
+        if (d[w] === d[v] + 1) { sg[w] += sg[v]; P[w].push(v); } } }
+      const de = Array(n).fill(0);
+      while (st.length) { const w = st.pop(); for (const v of P[w]) de[v] += sg[v] / sg[w] * (1 + de[w]); if (w !== s) cb[w] += de[w]; }
+    }
+    return cb.map(x => x / 2);   // undirected: every pair was counted from both ends
+  }
+
+  // pair order: four illustrative pairs first, the rest shuffled with a fixed seed
+  const FIRST = [['Pazzi', 'Strozzi'], ['Albizzi', 'Strozzi'], ['Bischeri', 'Pazzi'], ['Ginori', 'Peruzzi']];
+  const PAIRS = (() => {
+    const key = (a, b) => Math.min(a, b) + ',' + Math.max(a, b), seen = new Set(), out = [];
+    FIRST.forEach(([a, b]) => { out.push([ix[a], ix[b]]); seen.add(key(ix[a], ix[b])); });
+    const rest = []; for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) if (!seen.has(key(a, b))) rest.push([a, b]);
+    const r = rng(6); for (let i = rest.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; }
+    return out.concat(rest).map(([a, b]) => pairInfo(a, b));
+  })();
+  const NP = PAIRS.length, SLOW = FIRST.length, FINAL = brandes();
+
+  let acc = Array(n).fill(0), k = 0, timer = null, cur = null;
+  const fmt = x => (Math.round(x * 10) / 10).toFixed(1).replace('.', ',').replace(',0', '');
+  const gcd = (a, b) => b ? gcd(b, a % b) : a;
+  const frac = (a, b) => { const g = gcd(a, b); return b / g === 1 ? '+' + a / g : '+' + a / g + '/' + b / g; };
+  const cesty = c => c === 1 ? 'nejkratší cesta' : c < 5 ? 'nejkratší cesty' : 'nejkratších cest';
+  const rank = () => [...Array(n).keys()].sort((a, b) => acc[b] - acc[a] || (N[a] < N[b] ? -1 : 1));
+
+  function draw() {
+    const svg = document.getElementById('t6svg'); svg.innerHTML = '';
+    const A = cssv('--a'), B = cssv('--b'), E = cssv('--edge'), HL = cssv('--hl'), INK = cssv('--ink'), SOFT = cssv('--soft'), CARD = cssv('--card');
+    const on = new Set(cur ? cur.edges.map(([u, w]) => u + ',' + w) : []);
+    EDGES.forEach(([a, b]) => { const [x1, y1] = POS[a], [x2, y2] = POS[b], h = on.has(ix[a] + ',' + ix[b]);
+      el('line', { x1, y1, x2, y2, stroke: h ? HL : E, 'stroke-width': h ? 6 : 2, 'stroke-linecap': 'round' }, svg); });
+    const inner = new Map(cur ? cur.inner.map(([v, a, b]) => [v, frac(a, b)]) : []), slow = cur && k <= SLOW;
+    N.forEach((name, v) => {
+      const [x, y, side] = POS[name], r = 6 + 3 * Math.sqrt(acc[v]), end = cur && (v === cur.s || v === cur.t);
+      el('circle', { cx: x, cy: y, r, fill: end ? B : (acc[v] > 0 ? A : CARD), stroke: inner.has(v) ? HL : (end ? B : A), 'stroke-width': inner.has(v) ? 4 : 1.8 }, svg);
+      const fs = 12 + Math.min(6, acc[v] * 0.13), ly = side > 0 ? y + r + fs + 1 : y - r - 6;
+      const t = txt(svg, x, ly, name, { 'font-size': fs.toFixed(1), 'font-weight': 600, fill: INK, 'text-anchor': 'middle', class: 'halo' });
+      if (acc[v] > 0) { const ts = el('tspan', { fill: A }, t); ts.textContent = ' ' + fmt(acc[v]); }
+      if (slow && inner.has(v)) txt(svg, x + r + 5, y + 5, inner.get(v), { 'font-size': 14, 'font-weight': 700, fill: INK, class: 'halo' });
+    });
+    txt(svg, 12, 422, 'dvojice ' + k + ' ze ' + NP, { 'font-size': 13, fill: SOFT });
+  }
+  function status() {
+    const st = document.getElementById('t6Status');
+    if (k === 0) { st.textContent = 'Síť má ' + n + ' rodin a ' + EDGES.length + ' spojení sňatkem, tedy ' + NP + ' dvojic rodin. Počítadla všech rodin jsou na nule.'; return; }
+    if (k === NP) {
+      const R = rank(), m = R[0], s2 = R[1], others = (n - 1) * (n - 2) / 2;
+      const dR = [...Array(n).keys()].filter(v => v !== m), dMax = Math.max(...dR.map(v => DEG[v])), dTop = dR.filter(v => DEG[v] === dMax).map(v => N[v]);
+      st.innerHTML = '<b>Hotovo, prošlo se všech ' + NP + ' dvojic.</b> Rodina ' + N[m] + ' leží na nejkratších cestách ' + fmt(acc[m]) + ' z ' + others +
+        ' dvojic ostatních rodin, ' + (acc[m] / acc[s2]).toFixed(1).replace('.', ',') + 'krát víc než druhá rodina ' + N[s2] + ' (' + fmt(acc[s2]) + '). ' +
+        'Podle stupně je náskok menší: ' + DEG[m] + ' spojení sňatkem proti ' + dMax + ' u rodin ' + dTop.join(' a ') + '.';
+      return;
+    }
+    const p = cur, nm = N[p.s] + ' a ' + N[p.t];
+    if (k > SLOW) { st.innerHTML = 'Dvojice ' + k + ' ze ' + NP + ': ' + nm + '.'; return; }
+    if (!p.inner.length) { st.innerHTML = 'Dvojice <b>' + nm + '</b> je spojena přímo, uprostřed nikdo neleží.'; return; }
+    st.innerHTML = 'Dvojice <b>' + nm + '</b>: ' + p.sig + ' ' + cesty(p.sig) + ' o ' + p.d + ' hranách. ' +
+      (p.sig === 1 ? 'Každá rodina uvnitř dostane +1.' : 'Rodiny uvnitř dostanou podíl cest, na kterých leží: ') + (p.sig === 1 ? '' : p.inner.map(([v, a, b]) => N[v] + ' ' + frac(a, b)).join(', ') + '.');
+  }
+  function showBars() {
+    const box = document.getElementById('t6Bars');
+    if (k < NP) { box.innerHTML = ''; return; }
+    const top = rank().slice(0, 5), bMax = acc[top[0]], dMax = Math.max(...DEG);
+    box.innerHTML = top.map(v => `<div class="bar" style="grid-template-columns:100px 1fr 62px"><span>${N[v]}</span><div>` +
+      `<div class="track" style="height:10px;margin-bottom:3px"><div class="fill" style="width:${acc[v] / bMax * 100}%"></div></div>` +
+      `<div class="track" style="height:10px"><div class="fill" style="width:${DEG[v] / dMax * 100}%;background:var(--b)"></div></div></div>` +
+      `<span>${fmt(acc[v])} / ${DEG[v]}</span></div>`).join('') +
+      '<div class="key"><span><span class="dot" style="background:var(--a)"></span>mezilehlost</span><span><span class="dot" style="background:var(--b)"></span>stupeň (počet spojení sňatkem)</span></div>';
+  }
+  function step() {
+    if (k >= NP) return;
+    cur = PAIRS[k]; k++;
+    for (const [v, a, b] of cur.inner) acc[v] += a / b;
+    if (k === NP) cur = null;
+    draw(); status(); showBars();
+  }
+  const delay = () => reduce ? 60 : (k < SLOW ? 1300 : Math.max(45, Math.round(1300 * 0.75 ** (k - SLOW + 1))));
+  function tick() { step(); if (k < NP) timer = setTimeout(tick, delay()); else { timer = null; document.getElementById('t6Go').textContent = 'Spustit'; } }
+  document.getElementById('t6Go').onclick = function () {
+    if (timer) { clearTimeout(timer); timer = null; this.textContent = 'Pokračovat'; return; }
+    if (k >= NP) reset();
+    this.textContent = 'Pozastavit'; tick();
+  };
+  function reset() { clearTimeout(timer); timer = null; acc = Array(n).fill(0); k = 0; cur = null;
+    document.getElementById('t6Go').textContent = 'Spustit'; draw(); status(); showBars(); }
+  document.getElementById('t6Reset').onclick = reset;
+  document.getElementById('t6Code').textContent =
+`import networkx as nx
+G = nx.florentine_families_graph()   # ${n} rodin
+b = nx.betweenness_centrality(G, normalized=False)
+d = dict(G.degree())
+for r in sorted(b, key=b.get, reverse=True)[:5]:
+    print(r, round(b[r], 1), d[r])
+` + [...Array(n).keys()].sort((a, b) => FINAL[b] - FINAL[a]).slice(0, 5).map(v => '# ' + N[v] + ' ' + (Math.round(FINAL[v] * 10) / 10).toFixed(1) + ' ' + DEG[v]).join('\n');
+  draw(); status();
+  window.TEASER_HOOKS.push({ id: 't6', open: null, redraw: draw,
+    check: () => ({ names: N, pairSum: (() => { const c = Array(n).fill(0); PAIRS.forEach(p => p.inner.forEach(([v, a, b]) => c[v] += a / b)); return c; })(), brandes: brandes(), deg: DEG, pairs: NP }),
+    advance: m => { while (k < Math.min(m, NP)) step(); } });
+})();
+</script>
+<script>
+/* ---------- 7. Random graph G(n, m): emergence of the giant component ---------- */
+(() => {
+  const N = 350, CMAX = 3, M = Math.round(CMAX * N / 2), T = 10000;   // 525 edges, about 10 s
+  const GX0 = 14, GX1 = 372, GY0 = 40, GY1 = 428;                      // graph area
+  const PX0 = 420, PX1 = 586, PY0 = 78, PY1 = 290;                     // plot area
+  const px = c => PX0 + (PX1 - PX0) * c / CMAX, py = s => PY1 - (PY1 - PY0) * s;
+  const fmt = (x, d) => x.toFixed(d).replace('.', ',');
+
+  // theoretical share S(c) for large n: root of S = 1 - exp(-c S) in (0, 1], zero for c <= 1
+  function theory(c) {
+    if (c <= 1) return 0;
+    let lo = 1e-6, hi = 1;
+    for (let i = 0; i < 100; i++) { const s = (lo + hi) / 2; if (s - 1 + Math.exp(-c * s) < 0) lo = s; else hi = s; }
+    return (lo + hi) / 2;
+  }
+  const S3 = theory(CMAX);
+
+  let seed = 7, POS, EDG, LC, opened = false;
+  let m = 0, raf = null, t0 = 0, m0 = 0;
+  let svg, gE, nodes, cur, dot, bigTxt, degTxt, hdr;
+
+  function init() {
+    const r = rng(seed);
+    POS = [];                                   // random positions, kept at least 13 px apart
+    while (POS.length < N) {
+      let p = null;
+      for (let k = 0; k < 200; k++) {
+        const q = [GX0 + r() * (GX1 - GX0), GY0 + r() * (GY1 - GY0)];
+        if (POS.every(o => Math.hypot(o[0] - q[0], o[1] - q[1]) >= 13)) { p = q; break; }
+        if (!p) p = q;
+      }
+      POS.push(p);
+    }
+    EDG = []; const seen = new Set();          // G(n, m) process: distinct random pairs, one by one
+    while (EDG.length < M) {
+      const u = Math.floor(r() * N), v = Math.floor(r() * N);
+      if (u === v) continue;
+      const k = u < v ? u * N + v : v * N + u;
+      if (seen.has(k)) continue;
+      seen.add(k); EDG.push([u, v]);
+    }
+    const par = [...Array(N).keys()], sz = Array(N).fill(1);   // union-find with sizes
+    const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    LC = [1]; let big = 1;
+    for (const [u, v] of EDG) {
+      let a = find(u), b = find(v);
+      if (a !== b) { if (sz[a] < sz[b]) [a, b] = [b, a]; par[b] = a; sz[a] += sz[b]; if (sz[a] > big) big = sz[a]; }
+      LC.push(big);
+    }
+  }
+
+  function giant(k) {                           // members of the largest component after k edges
+    const par = [...Array(N).keys()], sz = Array(N).fill(1);
+    const find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    for (let i = 0; i < k; i++) {
+      let a = find(EDG[i][0]), b = find(EDG[i][1]);
+      if (a !== b) { if (sz[a] < sz[b]) [a, b] = [b, a]; par[b] = a; sz[a] += sz[b]; }
+    }
+    let best = 0; for (let v = 1; v < N; v++) if (sz[find(v)] > sz[find(best)]) best = v;
+    const root = find(best), inG = new Uint8Array(N); for (let v = 0; v < N; v++) if (find(v) === root) inG[v] = 1;
+    return inG;
+  }
+
+  function draw() {                             // builds the picture once; update() changes it
+    svg = document.getElementById('t7svg'); svg.innerHTML = '';
+    const INK = cssv('--ink'), SOFT = cssv('--soft'), LINE = cssv('--line'), B = cssv('--b');
+    hdr = txt(svg, GX0, 22, '', { 'font-size': 14, 'font-weight': 700, fill: INK });
+    gE = el('g', {}, svg);
+    const gN = el('g', {}, svg);
+    nodes = POS.map(([x, y]) => el('circle', { cx: x.toFixed(1), cy: y.toFixed(1), r: 3.2, stroke: cssv('--card'), 'stroke-width': 0.8 }, gN));
+    // plot
+    txt(svg, 400, 46, 'podíl vrcholů', { 'font-size': 12.5, 'font-weight': 600, fill: INK });
+    txt(svg, 400, 61, 'v největší komponentě', { 'font-size': 12.5, 'font-weight': 600, fill: INK });
+    for (const s of [0, 0.5, 1]) {
+      el('line', { x1: PX0, y1: py(s), x2: PX1, y2: py(s), stroke: LINE, 'stroke-width': 1 }, svg);
+      txt(svg, PX0 - 5, py(s) + 4, (s * 100) + ' %', { 'font-size': 11, fill: SOFT, 'text-anchor': 'end' });
+    }
+    for (let c = 0; c <= CMAX; c++) txt(svg, px(c), PY1 + 16, c, { 'font-size': 11, fill: SOFT, 'text-anchor': 'middle' });
+    txt(svg, (PX0 + PX1) / 2, PY1 + 33, 'průměrný stupeň 2m/n', { 'font-size': 12, fill: SOFT, 'text-anchor': 'middle' });
+    el('line', { x1: px(1), y1: PY0 - 6, x2: px(1), y2: PY1, stroke: SOFT, 'stroke-width': 1.3, 'stroke-dasharray': '4 4' }, svg);
+    const th = []; for (let i = 0; i <= 300; i++) { const c = CMAX * i / 300; th.push(px(c).toFixed(1) + ',' + py(theory(c)).toFixed(1)); }
+    el('polyline', { points: th.join(' '), fill: 'none', stroke: SOFT, 'stroke-width': 1.2 }, svg);
+    cur = el('polyline', { points: '', fill: 'none', stroke: B, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    dot = el('circle', { r: 4, fill: B }, svg);
+    bigTxt = txt(svg, 400, 372, '', { 'font-size': 30, 'font-weight': 700, fill: B });
+    txt(svg, 400, 392, 'vrcholů v největší komponentě', { 'font-size': 12, fill: SOFT });
+    degTxt = txt(svg, 400, 420, '', { 'font-size': 13, 'font-weight': 600, fill: INK });
+    m = Math.min(m, M); update(m, true);
+  }
+
+  function update(k, full) {
+    const E = cssv('--edge'), B = cssv('--b'), NODE = cssv('--node');
+    const have = gE.childNodes.length;
+    if (full || have > k) { gE.innerHTML = ''; }
+    for (let i = gE.childNodes.length; i < k; i++) {
+      const [u, v] = EDG[i];
+      el('line', { x1: POS[u][0].toFixed(1), y1: POS[u][1].toFixed(1), x2: POS[v][0].toFixed(1), y2: POS[v][1].toFixed(1) }, gE);
+    }
+    const inG = k ? giant(k) : new Uint8Array(N);
+    for (let i = 0; i < k; i++) {
+      const g = inG[EDG[i][0]], l = gE.childNodes[i];
+      l.setAttribute('stroke', g ? B : E); l.setAttribute('stroke-width', g ? 1.1 : 0.9); l.setAttribute('stroke-opacity', g ? 0.55 : 0.9);
+    }
+    nodes.forEach((c, v) => { c.setAttribute('fill', inG[v] ? B : NODE); c.setAttribute('r', inG[v] ? 3.8 : 3.2); });
+    const pts = []; const step = Math.max(1, Math.floor(k / 260));
+    for (let i = 0; i <= k; i += step) pts.push(px(2 * i / N).toFixed(1) + ',' + py(LC[i] / N).toFixed(1));
+    if (k % step) pts.push(px(2 * k / N).toFixed(1) + ',' + py(LC[k] / N).toFixed(1));
+    cur.setAttribute('points', pts.join(' '));
+    dot.setAttribute('cx', px(2 * k / N)); dot.setAttribute('cy', py(LC[k] / N));
+    hdr.textContent = 'hrany: ' + k + ' z ' + M;
+    bigTxt.textContent = fmt(100 * LC[k] / N, 0) + ' %';
+    degTxt.textContent = 'průměrný stupeň ' + fmt(2 * k / N, 2);
+    status(k);
+  }
+
+  function status(k) {
+    const st = document.getElementById('t7Status'), c = 2 * k / N, big = LC[k], p = fmt(100 * big / N, 0) + ' %';
+    if (k === 0) { st.textContent = N + ' izolovaných vrcholů, zatím žádná hrana. Každý vrchol tvoří samostatnou komponentu.'; return; }
+    if (k >= M) { st.innerHTML = '<b>Hotovo: ' + M + ' hran, průměrný stupeň ' + fmt(c, 0) + '.</b> Největší komponenta obsahuje ' + big + ' z ' + N +
+      ' vrcholů (' + p + '). Teorie pro velké n dává ' + fmt(100 * S3, 0) + ' %.'; return; }
+    const head = 'Průměrný stupeň ' + fmt(c, 2) + '. ';
+    if (c < 0.7) st.innerHTML = head + 'Hrany zatím spojují hlavně malé skupinky, velikost největší komponenty: ' + big + '.';
+    else if (c < 1.5) st.innerHTML = head + 'Kolem průměrného stupně 1 se skupinky slévají a největší komponenta rychle roste: ' + big + ' vrcholů.';
+    else st.innerHTML = head + 'Největší komponenta pohlcuje zbylé malé komponenty: ' + big + ' vrcholů (' + p + ').';
+  }
+
+  function frame(now) {
+    let k = m0 + Math.floor((now - t0) / T * M);
+    if (reduce) k = Math.floor(k / 35) * 35;
+    k = Math.min(M, k);
+    if (k !== m) { m = k; update(m); }
+    if (m >= M) { raf = null; document.getElementById('t7Go').textContent = 'Spustit znovu'; return; }
+    raf = requestAnimationFrame(frame);
+  }
+  function play() {
+    if (m >= M) { m = 0; update(0, true); }
+    t0 = performance.now(); m0 = m; document.getElementById('t7Go').textContent = 'Pozastavit';
+    raf = requestAnimationFrame(frame);
+  }
+  function pause() { cancelAnimationFrame(raf); raf = null; document.getElementById('t7Go').textContent = 'Pokračovat'; }
+
+  document.getElementById('t7Go').onclick = () => { if (!opened) open(); if (raf) pause(); else play(); };
+  document.getElementById('t7New').onclick = () => {
+    if (raf) cancelAnimationFrame(raf); raf = null; seed++; m = 0; init(); draw();
+    document.getElementById('t7Go').textContent = 'Přidávat hrany';
+  };
+  document.getElementById('t7Code').textContent =
+`import networkx as nx
+n = 350
+for m in range(0, 526, 35):    # 2m/n od 0 do 3
+    G = nx.gnm_random_graph(n, m)
+    obri = max(nx.connected_components(G), key=len)
+    print(2 * m / n, len(obri) / n)`;
+
+  function open() { if (opened) return; opened = true; init(); draw(); }
+  function redraw() { if (opened) draw(); }
+  // test hook: jump to edge count k without animation
+  function seek(k) { if (!opened) open(); m = Math.min(M, k); update(m, true); }
+
+  window.TEASER_HOOKS = window.TEASER_HOOKS || [];
+  window.TEASER_HOOKS.push({ id: 't7', open, redraw, seek });
+})();
+</script>
+<script>
+/* ---------- 8. Grafy z dat: shlukování minimální kostrou (Kruskal + union-find) ---------- */
+(() => {
+  const NMOON = 80, NBLOB = 50, NOISE = 0.075, BX = -0.55, BY = -0.75, BS = 0.16, KNN = 5, NSHAPE = 3;
+  const $ = id => document.getElementById(id);
+  let seed = 8, D = null, stage = 0, m = 0, cut = 0, timer = null;
+
+  function makePoints(sd) {                       // synthetic: two interleaved half moons and one round blob
+    const r = rng(sd), g = () => { let u = 0; while (!u) u = r(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * r()); };
+    const P = [], L = [];
+    for (let i = 0; i < NMOON; i++) { const t = Math.PI * r(); P.push([Math.cos(t) + NOISE * g(), Math.sin(t) + NOISE * g()]); L.push(0); }
+    for (let i = 0; i < NMOON; i++) { const t = Math.PI * r(); P.push([1 - Math.cos(t) + NOISE * g(), 0.5 - Math.sin(t) + NOISE * g()]); L.push(1); }
+    for (let i = 0; i < NBLOB; i++) { P.push([BX + BS * g(), BY + BS * g()]); L.push(2); }
+    return { P, L };
+  }
+
+  function compute(sd) {
+    const { P, L } = makePoints(sd), n = P.length, dist = (i, j) => Math.hypot(P[i][0] - P[j][0], P[i][1] - P[j][1]);
+    const pairs = [];
+    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) pairs.push([dist(i, j), i, j]);
+    pairs.sort((a, b) => a[0] - b[0]);
+    const par = [...Array(n).keys()], find = x => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    const tree = [], exam = [];                    // tree edges in the order Kruskal adds them, and pairs examined so far
+    for (let k = 0; tree.length < n - 1; k++) {
+      const [w, i, j] = pairs[k], ri = find(i), rj = find(j);
+      if (ri !== rj) { par[ri] = rj; tree.push([i, j, w]); exam.push(k + 1); }
+    }
+    const knn = new Set();                         // kNN graph, undirected
+    for (let i = 0; i < n; i++) [...Array(n).keys()].filter(j => j !== i).sort((a, b) => dist(i, a) - dist(i, b)).slice(0, KNN)
+      .forEach(j => knn.add(i < j ? i + '|' + j : j + '|' + i));
+    const cuts = tree.slice(n - NSHAPE).reverse();  // Kruskal adds edges by length, so the last ones are the longest
+    const p2 = [...Array(n).keys()], f2 = x => { while (p2[x] !== x) { p2[x] = p2[p2[x]]; x = p2[x]; } return x; };
+    tree.slice(0, n - NSHAPE).forEach(([i, j]) => { p2[f2(i)] = f2(j); });
+    const roots = [...new Set(P.map((_, i) => f2(i)))];
+    const cx = rt => { const m = P.filter((_, i) => f2(i) === rt); return m.reduce((s, p) => s + p[0], 0) / m.length; };
+    roots.sort((a, b) => cx(a) - cx(b));
+    const comp = P.map((_, i) => roots.indexOf(f2(i)));
+    const sizes = roots.map((_, c) => comp.filter(x => x === c).length);
+    let correct = 0;                               // best one-to-one matching of clusters to generating shapes
+    const perms = a => a.length < 2 ? [a] : a.flatMap((x, i) => perms([...a.slice(0, i), ...a.slice(i + 1)]).map(p => [x, ...p]));
+    for (const p of perms([...Array(NSHAPE).keys()])) correct = Math.max(correct, comp.filter((c, i) => p[c] === L[i]).length);
+    const xs = P.map(p => p[0]), ys = P.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const s = Math.min(560 / (x1 - x0), 370 / (y1 - y0)), ox = 300 - s * (x0 + x1) / 2, oy = 238 + s * (y0 + y1) / 2;
+    const S = P.map(([x, y]) => [ox + s * x, oy - s * y]);
+    return { n, S, tree, exam, knn: [...knn].map(k => k.split('|').map(Number)), cuts, comp, sizes, correct, pairs: pairs.length };
+  }
+
+  function draw() {
+    const svg = $('mstSvg'); svg.innerHTML = ''; if (!D) return;
+    const E = cssv('--edge'), HL = cssv('--hl'), INK = cssv('--ink'), SOFT = cssv('--soft'), NODE = cssv('--node'), CARD = cssv('--card');
+    const COL = [cssv('--a'), cssv('--b'), cssv('--vac')], S = D.S, line = (i, j, at) => el('line', Object.assign({ x1: S[i][0], y1: S[i][1], x2: S[j][0], y2: S[j][1], 'stroke-linecap': 'round' }, at), svg);
+    let head = 'body: ' + D.n;
+    if (stage === 1) { D.knn.forEach(([i, j]) => line(i, j, { stroke: SOFT, 'stroke-width': 1, opacity: 0.6 })); head = 'graf ' + KNN + ' nejbližších sousedů: ' + D.knn.length + ' hran'; }
+    if (stage >= 2) {
+      const upto = stage === 2 ? m : D.n - NSHAPE;
+      for (let k = 0; k < upto; k++) { const [i, j] = D.tree[k];
+        line(i, j, stage === 4 ? { stroke: COL[D.comp[i]], 'stroke-width': 2 } : { stroke: SOFT, 'stroke-width': 1.6 }); }
+      if (stage === 2) {
+        head = 'hran v kostře: ' + m + ' z ' + (D.n - 1);
+      } else {
+        D.cuts.forEach(([i, j], c) => {
+          if (stage === 3 && c >= cut) line(i, j, { stroke: SOFT, 'stroke-width': 1.6 });
+          else line(i, j, { stroke: stage === 3 && c === cut - 1 ? HL : SOFT, 'stroke-width': stage === 3 && c === cut - 1 ? 4 : 2, 'stroke-dasharray': '6 6' });
+        });
+        head = stage === 3 ? 'odebrané nejdelší hrany: ' + cut + ' z ' + (NSHAPE - 1) : 'shluky: ' + NSHAPE;
+      }
+    }
+    for (let i = 0; i < D.n; i++) el('circle', { cx: S[i][0], cy: S[i][1], r: 3.6, fill: stage === 4 ? COL[D.comp[i]] : NODE, stroke: CARD, 'stroke-width': 1 }, svg);
+    if (stage === 2) {                             // the edge just added, drawn on top with rings so that short edges stay visible
+      const [i, j] = D.tree[m - 1]; line(i, j, { stroke: HL, 'stroke-width': 4 });
+      for (const v of [i, j]) el('circle', { cx: S[v][0], cy: S[v][1], r: 7.5, fill: 'none', stroke: HL, 'stroke-width': 2.5 }, svg);
+    }
+    txt(svg, 12, 24, head, { 'font-size': 15, 'font-weight': 700, fill: INK });
+  }
+
+  function status() {
+    const st = $('mstStatus');
+    if (stage === 0) st.textContent = 'Bodů je ' + D.n + '. Algoritmus zná jen jejich souřadnice, ne tvar, ze kterého pocházejí.';
+    else if (stage === 1) st.innerHTML = 'Graf z dat: každý bod je spojen hranou se svými ' + KNN + ' nejbližšími sousedy. Kostra se dále hledá v úplném grafu, kde je hranou spojena každá dvojice bodů (' + D.pairs.toLocaleString('cs-CZ') + ' hran).';
+    else if (stage === 2) st.innerHTML = 'Kruskalův algoritmus: v kostře je ' + m + ' z ' + (D.n - 1) + ' hran. Hrany, které by uzavřely cyklus, se přeskočí.';
+    else if (stage === 3) st.innerHTML = 'Kostra je hotová. Odebírá se ' + (cut === 1 ? 'nejdelší' : cut + '. nejdelší') + ' hrana kostry (žlutě), kostra se rozpadá na ' + (cut + 1) + ' části.';
+    else st.innerHTML = '<b>' + NSHAPE + ' shluky o velikostech ' + D.sizes.join(', ') + ' bodů.</b> Správně zařazeno ' + D.correct + ' z ' + D.n + ' bodů.';
+  }
+
+  function delay() {
+    if (reduce) return 250;
+    if (stage === 1) return 1300;
+    if (stage === 2) return m === D.n - 1 ? 1400 : Math.max(35, Math.round(600 * 0.86 ** (m - 1)));
+    return 1500;
+  }
+  function step() {
+    if (stage === 0) stage = 1;
+    else if (stage === 1) { stage = 2; m = 1; }
+    else if (stage === 2) { if (m < D.n - 1) m = Math.min(D.n - 1, m + 1 + Math.floor(m / 40)); else { stage = 3; cut = 1; } }
+    else if (stage === 3) { if (cut < NSHAPE - 1) cut++; else stage = 4; }
+    draw(); status();
+    if (stage === 4) { timer = null; $('mstGo').textContent = 'Spustit znovu'; } else timer = setTimeout(step, delay());
+  }
+  function stop() { clearTimeout(timer); timer = null; }
+  function reset(newSeed) { stop(); if (newSeed) seed++; D = compute(seed); stage = 0; m = 0; cut = 0; $('mstGo').textContent = 'Spustit'; draw(); status();
+    $('mstCode').textContent = $('mstCode').textContent.replace(/# \[[^\]]*\]$/, '# ' + JSON.stringify([...D.sizes].sort((a, b) => a - b)).replace(/,/g, ', ')); }
+
+  function open() {
+    if (!D) D = compute(seed);
+    $('mstGo').onclick = function () {
+      if (timer) { stop(); this.textContent = 'Pokračovat'; return; }
+      if (stage === 4) { stage = 0; m = 0; cut = 0; }
+      this.textContent = 'Pozastavit'; step();
+    };
+    $('mstNew').onclick = () => reset(true);
+    $('mstCode').textContent =
+`import json, math, networkx as nx
+from itertools import combinations
+b = json.load(open("body.json"))     # ${D.n} bodů
+G = nx.Graph()
+for i, j in combinations(range(len(b)), 2):
+    G.add_edge(i, j, weight=math.dist(b[i], b[j]))
+T = nx.minimum_spanning_tree(G, algorithm="kruskal")
+w = nx.get_edge_attributes(T, "weight")
+T.remove_edges_from(sorted(w, key=w.get)[-${NSHAPE - 1}:])
+shluky = nx.connected_components(T)
+sorted(len(s) for s in shluky)       # ${JSON.stringify([...D.sizes].sort((a, b) => a - b)).replace(/,/g, ', ')}`;
+    const h = /^#t8@(\d),(\d+),(\d)$/.exec(location.hash);   // preview only: jump to a given state
+    if (h) { stage = +h[1]; m = +h[2]; cut = +h[3]; }
+    draw(); status();
+  }
+
+  window.TEASER_HOOKS.push({ id: 't8', open, redraw: draw });
+})();
+</script>
+<script>
+/* tab opening calls each part's open() once; theme change calls redraw() */
+const OPENED = new Set();
+function openHook(id) { if (OPENED.has(id)) return; OPENED.add(id); for (const h of window.TEASER_HOOKS) if (h.id === id && h.open) h.open(); }
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => openHook(b.dataset.p)));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { for (const h of window.TEASER_HOOKS) if (h.redraw) h.redraw(); });
+const startTab = document.querySelector('.tab[data-p="' + location.hash.slice(1) + '"]') || document.querySelector('.tab');
+startTab.click();
+</script>
+</body>
+</html>
