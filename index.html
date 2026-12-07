@@ -49,8 +49,10 @@ button.go:disabled{opacity:.4;cursor:default}
 .wk[data-open]{cursor:pointer}
 .wk.demo{border-color:var(--a);box-shadow:inset 0 0 0 1px var(--a)}
 .wk .tag{font-size:11px;color:var(--a);font-weight:700}
-.score{display:flex;height:34px;border-radius:9px;overflow:hidden;font-size:13px;font-weight:600;color:#fff;margin:6px 0 8px}
-.score div{display:flex;align-items:center;justify-content:center;border-right:2px solid var(--bg);white-space:nowrap;overflow:hidden}
+.lit{list-style:none;margin:0;padding:0;font-size:14px}
+.lit li{margin:3px 0}
+.lit .g{font-weight:600;margin-top:10px}
+a{color:var(--a)}
 .kind.ok{color:var(--vac)}
 .kind.h{color:var(--b)}
 .kind{display:inline-block;font-size:12.5px;font-weight:600;color:var(--a);background:var(--chip);border-radius:6px;padding:2px 9px;margin:0 0 8px}
@@ -64,9 +66,9 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <main>
 <button id="themeBtn" class="themebtn" type="button" aria-label="Přepnout barevný režim">Tmavý režim</button>
 <h1>Grafové algoritmy <span style="font-weight:500;color:var(--soft)">(KMA/7GRAL)</span></h1>
-<p class="lead">Graf zachycuje objekty i vztahy mezi nimi. Předmět se věnuje klasickým grafovým algoritmům, analýze sítí a jejich implementaci v Pythonu.</p>
+<p class="lead">Graf zachycuje objekty i vztahy mezi nimi. Předmět se věnuje klasickým grafovým algoritmům, analýze sítí a jejich implementaci v Pythonu. Algoritmy se na seminářích vysvětlí, naprogramují a vyzkoušejí na datech s knihovnou NetworkX.</p>
 <ul class="facts">
-<li>letní semestr</li><li>seminář 2 h týdně</li><li>4 kredity, zápočet</li><li>Python a NetworkX</li><li>navazuje na Teorii grafů</li><li>volně zapisovatelný</li>
+<li>letní semestr</li><li>Python a NetworkX</li><li>navazuje na Teorii grafů</li><li>volně zapisovatelný</li>
 </ul>
 
 <div class="tabs" role="tablist">
@@ -88,7 +90,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div>
 <h2>Nejkratší cesta z Ostravy do Plzně</h2>
 <div><span class="kind">hladový algoritmus</span> <span class="kind ok">přesný: vždy nejkratší cesta</span></div>
-<p>Dijkstrův algoritmus vždy vezme nejbližší město, jehož vzdálenost ještě není jistá, prohlásí ji za jistou a zkusí přes něj zkrátit cestu k sousedům. Na stejném principu stojí hledání tras v navigacích.</p>
+<p>Dijkstrův algoritmus vždy vezme město nejbližší startu, jehož vzdálenost ještě není jistá, prohlásí ji za jistou a zkusí přes něj zkrátit cestu k sousedům. Na stejném principu stojí hledání tras v navigacích.</p>
 <div class="btns"><button class="go" id="dGo">Spustit</button><button class="go alt" id="dReset">Znovu</button></div>
 <div class="status" id="dStatus">Na začátku je známá jen Ostrava: 0 km.</div>
 <pre id="dCode"></pre>
@@ -101,8 +103,8 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div>
 <h2>Okružní trasa přes 120 míst</h2>
 <div><span class="kind">lokální prohledávání</span> <span class="kind h">heuristika: dobré řešení, optimum nezaručeno</span></div>
-<p>Kurýr má objet 120 adres a vrátit se. Různých okružních tras je asi 10<sup>196</sup>, takže je nelze všechny vyzkoušet.</p>
-<p>Algoritmus 2-opt začne z úplně náhodné trasy. Kdykoli najde dvě hrany, jejichž prohozením se trasa zkrátí, otočí úsek mezi nimi. Tím mizí i všechna křížení.</p>
+<p>Kurýr má objet 120 adres a vrátit se. Různých okružních tras je řádově 10<sup>196</sup>, takže je nelze všechny vyzkoušet.</p>
+<p>Algoritmus 2-opt začne z úplně náhodné trasy. Kdykoli najde dvě hrany, jejichž prohozením se trasa zkrátí, otočí úsek mezi nimi. Postupně tak mizí i křížení.</p>
 <div class="btns"><button class="go" id="tGo">Spustit 2-opt</button><button class="go alt" id="tReset">Nová náhodná místa</button></div>
 <div class="status" id="tStatus"></div>
 <pre id="tspCode"></pre>
@@ -145,13 +147,13 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div>
 <h2>Koho očkovat</h2>
 <div><span class="kind">stochastická simulace (Monte Carlo)</span> <span class="kind h">odhad: průměr z 500 simulací</span></div>
-<p>Síť kontaktů 300 lidí podle modelu Barabási-Albert: většina má pár kontaktů, několik lidí velmi mnoho. Model SIR: nemocný každý den nakazí zdravého souseda s pravděpodobností 15 % a s pravděpodobností 30 % se uzdraví.</p>
+<p>Síť kontaktů 300 lidí podle modelu Barabásiho a Albertové: většina má pár kontaktů, několik lidí velmi mnoho. Model SIR: nemocný každý den nakazí každého zdravého souseda s pravděpodobností 15 % a s pravděpodobností 30 % se uzdraví.</p>
 <p>Očkovací dávky stačí pro 10 % lidí. Rozhoduje, komu je dát.</p>
 <div class="btns"><button class="go alt" data-st="none">Bez očkování</button><button class="go alt" data-st="rand">Očkovat náhodně</button><button class="go alt" data-st="hub">Očkovat nejpropojenější</button></div>
 <div class="status" id="eStatus">Kliknutím na strategii se spustí epidemie ze tří nakažených.</div>
 <div class="bars" id="eBars"></div>
 <pre id="epCode"></pre>
-<p class="soft">Síť i průběh jsou simulované. Sloupce ukazují průměr z 500 simulací pro každou strategii, animace ukazuje jeden průběh blízký tomuto průměru.</p>
+<p class="soft">Síť i průběh jsou simulované. Sloupce ukazují průměr z 500 simulací pro každou strategii, animace ukazuje jeden průběh blízký tomuto průměru. Šíření epidemií patří mezi volitelná témata 10–12.</p>
 </div>
 </section>
 
@@ -176,8 +178,8 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div>
 <h2>Kolik aut projede sítí silnic</h2>
 <div><span class="kind">zlepšující cesty (Edmonds-Karp)</span> <span class="kind ok">přesný: maximální tok</span></div>
-<p>Z města s do města t vede síť jednosměrných silnic, u každé je kapacita v autech za minutu. Algoritmus Ford-Fulkerson opakovaně hledá cestu z s do t, na které ještě zbývá volné místo, a pošle po ní tolik aut, kolik projde nejužším místem. Cesta smí vést i proti směru silnice, po které už auta jedou.</p>
-<p>Verze Edmonds-Karp hledá cestu prohledáváním do šířky. Když už žádná cesta nezbývá, vrcholy dosažitelné z s určují minimální řez: nejužší místo celé sítě.</p>
+<p>Z města s do města t vede síť jednosměrných silnic, u každé je kapacita v autech za minutu. Fordův-Fulkersonův algoritmus opakovaně hledá cestu z s do t, na které ještě zbývá volné místo, a pošle po ní tolik aut, kolik projde nejužším místem. Cesta smí vést i proti směru silnice, po které už auta jedou.</p>
+<p>Varianta Edmondse a Karpa hledá cestu prohledáváním do šířky. Když už žádná cesta nezbývá, vrcholy dosažitelné z s určují minimální řez: nejužší místo celé sítě.</p>
 <div class="btns"><button class="go" id="fGo">Spustit</button><button class="go alt" id="fReset">Znovu</button></div>
 <div class="status" id="fStatus"></div>
 <pre id="flCode"></pre>
@@ -234,14 +236,21 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <h3>Obsah předmětu</h3>
 <div class="weeks" id="weeks"></div>
 
-<h3>Hodnocení</h3>
-<div class="score">
-<div style="flex:10;background:#5b7fbf">test 10</div><div style="flex:10;background:#5b7fbf">test 10</div><div style="flex:10;background:#5b7fbf">test 10</div><div style="flex:10;background:#3f9e7a">aktivita 10</div><div style="flex:60;background:#d0703f">závěrečný test 60</div>
-</div>
-<p>Tři průběžné testy, které mohou být i praktickými úlohami na počítači, aktivita na seminářích a písemný závěrečný test, celkem 100 bodů. K závěrečnému testu je potřeba aspoň 20 bodů z průběžné části. Zápočet je od 51 bodů, z toho aspoň 30 ze závěrečného testu.</p>
-<p class="soft">Předpoklady: základní pojmy teorie grafů, lineární algebry a pravděpodobnosti, jednoduché programy v Pythonu. Vyučovací jazyk: čeština, angličtina.</p>
+<h3>Využití v datové vědě</h3>
+<p style="max-width:900px">Mnoho dat má podobu sítě: sociální vazby, odkazy mezi webovými stránkami, dopravní spojení, nákupy zákazníků. Graf lze sestavit i z běžné tabulky propojením podobných záznamů. Předmět probírá postupy, které se při analýze takových dat používají: měření důležitosti vrcholů, hledání komunit a shlukování. Volitelná témata na konci semestru se věnují predikci hran a doporučování, vnoření vrcholů a základní myšlence grafových neuronových sítí.</p>
 
-<footer>Literatura: Demel, Grafy a jejich aplikace (2002); Barabási, Network Science (2016); Hamilton, Graph Representation Learning (2020). Data sítě přátelství: W. W. Zachary, An Information Flow Model for Conflict and Fission in Small Groups, 1977; v NetworkX jako <code>nx.karate_club_graph()</code>.</footer>
+<h3>Literatura (volně online)</h3>
+<ul class="lit">
+<li class="g">Klasické grafové algoritmy</li>
+<li>M. Mareš, T. Valla: Průvodce labyrintem algoritmů, 2. vydání, 2022 (česky). <a href="https://pruvodce.ucw.cz/" target="_blank" rel="noopener">online</a></li>
+<li>J. Erickson: Algorithms, 2019. <a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/Algorithms-JeffE.pdf" target="_blank" rel="noopener">PDF</a></li>
+<li class="g">Sítě a grafová data</li>
+<li>A.-L. Barabási: Network Science, 2016. <a href="https://networksciencebook.com/" target="_blank" rel="noopener">online</a></li>
+<li>W. L. Hamilton: Graph Representation Learning, 2020. <a href="https://www.cs.mcgill.ca/~wlh/grl_book/files/GRL_Book.pdf" target="_blank" rel="noopener">PDF</a></li>
+<li>D. Easley, J. Kleinberg: Networks, Crowds, and Markets, 2010. <a href="https://www.cs.cornell.edu/home/kleinber/networks-book/networks-book.pdf" target="_blank" rel="noopener">PDF</a></li>
+</ul>
+
+<footer>Data sítě přátelství: W. W. Zachary, An Information Flow Model for Conflict and Fission in Small Groups, 1977; v NetworkX jako <code>nx.karate_club_graph()</code>.</footer>
 </main>
 
 <script>window.TEASER_HOOKS = [];</script>
@@ -339,7 +348,8 @@ G = nx.Graph()
 G.add_edge("Ostrava", "Olomouc", km=${W[1]})
 G.add_edge("Ostrava", "Opava", km=${W[0]})
 # ... dalších ${ROAD.length - 2} spojení
-nx.dijkstra_path(G, "Ostrava", "Plzeň", weight="km")
+nx.dijkstra_path(G, "Ostrava", "Plzeň",
+                 weight="km")
 # ${JSON.stringify(DJ.path.slice(0, 3)).slice(0, -1).replace(/,/g, ', ')},
 #  ${JSON.stringify(DJ.path.slice(3)).slice(1).replace(/,/g, ', ')}`;
 drawMap(0);
@@ -375,7 +385,7 @@ const PR = (() => { let x = Array(NK).fill(1 / NK); for (let it = 0; it < 200; i
 const TOP = [...Array(NK).keys()].sort((a, b) => PR[b] - PR[a]).slice(0, 5);
 const PRMAX = PR[TOP[0]] * 1.15;
 document.getElementById('bars').innerHTML = TOP.map(v =>
-  `<div class="bar"><span>uzel ${v}${ROLE[v] ? ' (' + ROLE[v] + ')' : ''}</span><div class="track"><div class="fill" id="f${v}" style="width:0"></div><div class="mark" style="left:${PR[v] / PRMAX * 100}%"></div></div><span id="s${v}">0 %</span></div>`).join('');
+  `<div class="bar"><span>člen ${v}${ROLE[v] ? ' (' + ROLE[v] + ')' : ''}</span><div class="track"><div class="fill" id="f${v}" style="width:0"></div><div class="mark" style="left:${PR[v] / PRMAX * 100}%"></div></div><span id="s${v}">0 %</span></div>`).join('');
 document.getElementById('prCode').textContent =
 `import networkx as nx
 G = nx.karate_club_graph()   # 34 členů, ${KE.length} přátelství
@@ -447,9 +457,9 @@ function sStatus() {
   const st = document.getElementById('sStatus');
   document.getElementById('sKey').style.visibility = sReveal ? 'visible' : 'hidden';
   document.getElementById('sShow').disabled = !(sK === ITER && !sReveal);
-  if (sK < 0) st.textContent = 'Šedé uzly: rozdělení zatím není známé, k dispozici jsou jen přátelství.';
+  if (sK < 0) st.textContent = 'Šedá barva: rozdělení zatím není známé, k dispozici jsou jen přátelství.';
   else if (sReveal) st.innerHTML = 'Barva ukazuje, kam kdo skutečně odešel. <b>Správně odhadnuto ' + (NK - WRONG.length) + ' z ' + NK + ' členů</b>' +
-    (WRONG.length ? ' (chybně ' + (WRONG.length > 1 ? 'uzly ' : 'uzel ') + WRONG.join(' a ') + ', zakroužkované).' : '.');
+    (WRONG.length ? ' (chybně ' + (WRONG.length > 1 ? 'členové ' : 'člen ') + WRONG.join(' a ') + (WRONG.length > 1 ? ', zakroužkovaní).' : ', zakroužkovaný).') : '.');
   else if (sK < ITER) st.innerHTML = 'Iterace ' + sK + ': každý člen se posune kousek ke svým přátelům, pak se řada vycentruje a natáhne.';
   else st.innerHTML = 'Po ' + ITER + ' iteracích se poloha ustálila. Znaménko rozdělí členy na dvě skupiny.';
 }
@@ -550,15 +560,17 @@ document.getElementById('tGo').onclick = () => {
 };
 document.getElementById('tReset').onclick = () => { if (tAnim) cancelAnimationFrame(tAnim); tAnim = null; tSeed++; tInit(); drawTSP(); tStatus(); };
 document.getElementById('tspCode').textContent =
-`def two_opt(t, d):                   # t = pořadí míst
-    zlepseno = True
+`def two_opt(t, d):       # t = pořadí míst, d = vzdálenost
+    n, zlepseno = len(t), True
     while zlepseno:
         zlepseno = False
-        for i in range(len(t) - 2):
-            for j in range(i + 2, len(t) - (i == 0)):
-                a, b, c, e = t[i], t[i+1], t[j], t[(j+1) % len(t)]
-                if d(a, c) + d(b, e) < d(a, b) + d(c, e):
-                    t[i+1:j+1] = t[i+1:j+1][::-1]   # otočit úsek
+        for i in range(n - 2):
+            for j in range(i + 2, n - (i == 0)):
+                a, b = t[i], t[i+1]
+                c, e = t[j], t[(j+1) % n]
+                if d(a,c) + d(b,e) < d(a,b) + d(c,e):
+                    # otočit úsek mezi hranami
+                    t[i+1:j+1] = t[i+1:j+1][::-1]
                     zlepseno = True
     return t`;
 tInit(); drawTSP(); tStatus();
@@ -641,7 +653,7 @@ drawEP();
 
 /* ---------- syllabus ---------- */
 const WEEKS = [
-  ['1', 'Grafy v Pythonu', 'reprezentace grafů, komponenty, NetworkX', 't1'],
+  ['1', 'Grafy v Pythonu', 'reprezentace grafů, silně souvislé komponenty, NetworkX', 't1'],
   ['2', 'Nejkratší cesty', 'Dijkstra, Bellman-Ford, Floyd-Warshall, A*', 'p1'],
   ['3', 'Toky a párování', 'maximální tok, maďarská metoda, stabilní párování', 't3'],
   ['4', 'NP-těžké úlohy', 'obchodní cestující, barvení, hladové algoritmy, lokální prohledávání', 'p4'],
@@ -650,7 +662,7 @@ const WEEKS = [
   ['7', 'Modely sítí', 'náhodné grafy, malý svět, bezškálové sítě, robustnost', 't7'],
   ['8', 'Grafy z dat', 'podobnostní a kNN grafy, shlukování kostrou', 't8'],
   ['9', 'Spektrální metody a komunity', 'Laplaceova matice, Fiedlerův vektor, modularita', 'p3'],
-  ['10–12', 'Dvě až tři témata na výběr', 'šíření epidemií, predikce hran a doporučování, node2vec, grafové neuronové sítě', 'p5']
+  ['10–12', 'Dvě až tři témata na výběr', 'šíření epidemií, predikce hran a doporučování, vnoření vrcholů (node2vec), základní myšlenka grafových neuronových sítí', 'p5']
 ];
 document.getElementById('weeks').innerHTML = WEEKS.map(([n, t, d, demo]) =>
   `<div class="wk${demo ? ' demo' : ''}"${demo ? ' data-open="' + demo + '"' : ''}><span class="n">${n.includes('–') ? 'témata ' + n : 'téma ' + n}</span>${demo ? ' <span class="tag">otevřít ukázku</span>' : ''}<b>${t}</b>${d}</div>`).join('');
@@ -933,9 +945,11 @@ G = nx.DiGraph()
 G.add_edge("s", "a", kapacita=${E[0][2]})
 G.add_edge("s", "b", kapacita=${E[1][2]})
 # ... dalších ${E.length - 2} silnic
-tok = nx.maximum_flow_value(G, "s", "t", capacity="kapacita",
-                            flow_func=nx.flow.edmonds_karp)
-rez, (S, T) = nx.minimum_cut(G, "s", "t", capacity="kapacita")
+tok = nx.maximum_flow_value(
+    G, "s", "t", capacity="kapacita",
+    flow_func=nx.flow.edmonds_karp)
+rez, (S, T) = nx.minimum_cut(
+    G, "s", "t", capacity="kapacita")
 # tok = rez = ${R.steps[R.steps.length - 1].total}, S = {${[...R.reach].map(q).join(', ')}}`;
     show();
   }
@@ -1398,7 +1412,7 @@ function setTheme(t) {
 let savedTheme = null; try { savedTheme = localStorage.getItem('theme'); } catch (e) { /* storage unavailable */ }
 if (savedTheme === 'dark' || savedTheme === 'light') setTheme(savedTheme); else themeBtn.textContent = isDark() ? 'Světlý režim' : 'Tmavý režim';
 themeBtn.onclick = () => setTheme(isDark() ? 'light' : 'dark');
-const startTab = document.querySelector('.tab[data-p="' + location.hash.slice(1) + '"]') || document.querySelector('.tab');
+const startTab = [...document.querySelectorAll('.tab')].find(b => b.dataset.p === location.hash.slice(1)) || document.querySelector('.tab');
 startTab.click();
 </script>
 </body>
