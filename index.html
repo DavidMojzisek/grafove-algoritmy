@@ -86,7 +86,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <h1>Grafové algoritmy <span style="font-weight:500;color:var(--soft)">(KMA/7GRAL)</span></h1>
 <p class="lead">Graf zachycuje objekty i vztahy mezi nimi. Předmět se věnuje klasickým grafovým algoritmům, analýze sítí a jejich implementaci v Pythonu. Algoritmy se na seminářích vysvětlí, naprogramují a vyzkoušejí na datech s knihovnou NetworkX.</p>
 <ul class="facts">
-<li>letní semestr</li><li>Python a NetworkX</li><li>navazuje na Teorii grafů</li><li>volně zapisovatelný</li>
+<li>letní semestr</li><li>Python a NetworkX</li><li>navazuje na Teorii grafů</li>
 </ul>
 
 <h2>Ukázky algoritmů</h2>
@@ -251,7 +251,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div class="status" id="t6Status"></div>
 <div class="bars" id="t6Bars"></div>
 <pre id="t6Code"></pre>
-<p class="soft">Data: sňatky mezi florentskými rodinami na počátku 15. století, které sestavil J. F. Padgett (Padgett a Ansell, Robust Action and the Rise of the Medici, 1400–1434, American Journal of Sociology 98(6), 1993). V NetworkX jako <code>nx.florentine_families_graph()</code>: 15 rodin a 20 spojení sňatkem.</p>
+<p class="soft">Data o sňatcích mezi florentskými rodinami na počátku 15. století sestavil J. F. Padgett (Padgett a Ansell, Robust Action and the Rise of the Medici, 1400–1434, American Journal of Sociology 98(6), 1993). V NetworkX jako <code>nx.florentine_families_graph()</code>: 15 rodin a 20 spojení sňatkem.</p>
 </div>
 </section>
 
@@ -289,7 +289,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div class="weeks" id="weeks"></div>
 
 <h2>Využití v datové vědě</h2>
-<p style="max-width:900px">Mnoho dat má podobu sítě: sociální vazby, odkazy mezi webovými stránkami, dopravní spojení, nákupy zákazníků. Graf lze sestavit i z běžné tabulky propojením podobných záznamů. Předmět probírá postupy, které se při analýze takových dat používají: měření důležitosti vrcholů, hledání komunit a shlukování. Volitelná témata na konci semestru se věnují predikci hran a doporučování, vnoření vrcholů a základní myšlence grafových neuronových sítí.</p>
+<p style="max-width:900px">Mnoho dat má podobu sítě: sociální vazby, odkazy mezi webovými stránkami, dopravní spojení, nákupy zákazníků. Graf lze sestavit i z běžné tabulky propojením podobných záznamů. Předmět probírá postupy, které se při analýze takových dat používají: měření důležitosti vrcholů, hledání komunit a shlukování. Volitelná témata na konci semestru se věnují predikci hran a doporučování, embeddingům vrcholů a základní myšlence grafových neuronových sítí.</p>
 
 <h2>Literatura (volně online)</h2>
 <ul class="lit">
@@ -672,7 +672,7 @@ function drawEP() {
     const col = eVacSet.has(v) ? VAC : I.has(v) ? B : R.has(v) ? REC : NODE;
     el('circle', { cx: ELAY[v][0], cy: ELAY[v][1], r: 2.2 + Math.sqrt(EDEG[v]) * 0.9, fill: col, stroke: cssv('--card'), 'stroke-width': 0.8 }, svg);
   }
-  if (eDays) txt(svg, 12, 22, 'den ' + eDay + ' · nemocní ' + I.size + ' · prodělali ' + (I.size + R.size) + ' z ' + EN, { 'font-size': 14, 'font-weight': 700, fill: INK });
+  if (eDays) txt(svg, 12, 22, 'den ' + eDay + ' · nemocní ' + I.size + ' · prodělali ' + (I.size + R.size) + ' ze ' + EN, { 'font-size': 14, 'font-weight': 700, fill: INK });
 }
 document.querySelectorAll('#p5 button[data-st]').forEach(b => b.onclick = () => {
   clearInterval(eTimer); eSt = b.dataset.st;
@@ -684,7 +684,7 @@ document.querySelectorAll('#p5 button[data-st]').forEach(b => b.onclick = () => 
   eTimer = setInterval(() => {
     if (eDay < eDays.length - 1) { eDay++; drawEP(); }
     else { clearInterval(eTimer); const n = eDays[eDay][1].size;
-      document.getElementById('eStatus').innerHTML = '<b>Konec epidemie po ' + eDay + ' dnech.</b> Nemoc prodělalo ' + n + ' z ' + EN + ' lidí (strategie: ' + ENAMES[eSt] + ').'; }
+      document.getElementById('eStatus').innerHTML = '<b>Konec epidemie po ' + eDay + ' dnech.</b> Nemoc prodělalo ' + n + ' ze ' + EN + ' lidí (strategie: ' + ENAMES[eSt] + ').'; }
   }, reduce ? 60 : 260);
 });
 document.getElementById('epCode').textContent =
@@ -714,7 +714,7 @@ const WEEKS = [
   ['7', 'Modely sítí', 'náhodné grafy, malý svět, bezškálové sítě, robustnost', 't7'],
   ['8', 'Grafy z dat', 'podobnostní a kNN grafy, shlukování kostrou', 't8'],
   ['9', 'Spektrální metody a komunity', 'Laplaceova matice, Fiedlerův vektor, modularita', 'p3'],
-  ['10–12', 'Dvě až tři témata na výběr', 'šíření epidemií, predikce hran a doporučování, vnoření vrcholů (node2vec), základní myšlenka grafových neuronových sítí', 'p5']
+  ['10–12', 'Dvě až tři témata na výběr', 'šíření epidemií, predikce hran (link prediction) a doporučování, embeddingy vrcholů (node2vec), základní myšlenka grafových neuronových sítí', 'p5']
 ];
 document.getElementById('weeks').innerHTML = WEEKS.map(([n, t, d, demo]) =>
   `<div class="wk${demo ? ' demo' : ''}"${demo ? ' data-open="' + demo + '"' : ''}><span class="n">${n.includes('–') ? 'témata ' + n : 'téma ' + n}</span>${demo ? ' <span class="tag">otevřít ukázku</span>' : ''}<b>${t}</b>${d}</div>`).join('');
@@ -796,7 +796,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawMain
     let top;
     if (k < 0) top = 'bludiště ' + W + ' × ' + H + ' = ' + N + ' buněk';
     else if (phase === 0) top = 'vzdálenost ' + k + ' · prozkoumáno ' + R.cum[k] + (R.cum[k] === 1 ? ' buňka' : R.cum[k] < 5 ? ' buňky' : ' buněk');
-    else top = 'nejkratší cesta ' + R.D + ' kroků · prozkoumáno ' + R.cum[R.D] + ' z ' + N + ' buněk';
+    else top = 'nejkratší cesta ' + R.D + ' kroků · prozkoumáno ' + R.cum[R.D] + ' ze ' + N + ' buněk';
     txt(svg, X0 + W * S, 25, top, { 'font-size': 14, 'font-weight': 700, fill: k < 0 ? SOFT : INK, 'text-anchor': 'end' });
   }
 
@@ -806,7 +806,7 @@ matchMedia('(prefers-color-scheme: dark)').addEventListener('change', redrawMain
     else if (k === 0) st.textContent = 'Vzdálenost 0: zatím je známý jen start.';
     else if (phase === 0) st.innerHTML = 'Vzdálenost ' + k + ': žlutě jsou buňky, které prohledávání právě objevilo. Každá je o krok dál než předchozí vlna.';
     else if (phase === 1) st.innerHTML = 'Cíl je ve vzdálenosti ' + R.D + '. Cesta se skládá zpět od cíle: každá buňka si pamatuje, odkud byla objevena.';
-    else st.innerHTML = '<b>Nejkratší cesta má ' + R.D + ' kroků.</b> Prohledávání do té doby prozkoumalo ' + R.cum[R.D] + ' z ' + N + ' buněk.';
+    else st.innerHTML = '<b>Nejkratší cesta má ' + R.D + ' kroků.</b> Prohledávání do té doby prozkoumalo ' + R.cum[R.D] + ' ze ' + N + ' buněk.';
   }
 
   function code() {
@@ -1270,7 +1270,7 @@ for r in sorted(b, key=b.get, reverse=True)[:5]:
   function status(k) {
     const st = document.getElementById('t7Status'), c = 2 * k / N, big = LC[k], p = fmt(100 * big / N, 0) + ' %';
     if (k === 0) { st.textContent = N + ' izolovaných vrcholů, zatím žádná hrana. Každý vrchol tvoří samostatnou komponentu.'; return; }
-    if (k >= M) { st.innerHTML = '<b>Hotovo: ' + M + ' hran, průměrný stupeň ' + fmt(c, 0) + '.</b> Největší komponenta obsahuje ' + big + ' z ' + N +
+    if (k >= M) { st.innerHTML = '<b>Hotovo: ' + M + ' hran, průměrný stupeň ' + fmt(c, 0) + '.</b> Největší komponenta obsahuje ' + big + ' ze ' + N +
       ' vrcholů (' + p + '). Teorie pro velké n dává ' + fmt(100 * S3, 0) + ' %.'; return; }
     const head = 'Průměrný stupeň ' + fmt(c, 2) + '. ';
     if (c < 0.7) st.innerHTML = head + 'Hrany zatím spojují hlavně malé skupinky, velikost největší komponenty: ' + big + '.';
