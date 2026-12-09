@@ -96,8 +96,8 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <button class="tab" role="tab" aria-selected="false" data-p="p1"><span class="tn">2</span> Nejkratší cesta</button>
 <button class="tab" role="tab" aria-selected="false" data-p="t3"><span class="tn">3</span> Maximální tok</button>
 <button class="tab" role="tab" aria-selected="false" data-p="p4"><span class="tn">4</span> Obchodní cestující</button>
-<button class="tab" role="tab" aria-selected="false" data-p="p2"><span class="tn">5</span> PageRank</button>
-<button class="tab" role="tab" aria-selected="false" data-p="mk"><span class="tn">5</span> Markovův řetězec</button>
+<button class="tab" role="tab" aria-selected="false" data-p="p2"><span class="tn">5a</span> PageRank</button>
+<button class="tab" role="tab" aria-selected="false" data-p="mk"><span class="tn">5b</span> Markovův řetězec</button>
 <button class="tab" role="tab" aria-selected="false" data-p="t6"><span class="tn">6</span> Centralita</button>
 <button class="tab" role="tab" aria-selected="false" data-p="t7"><span class="tn">7</span> Obří komponenta</button>
 <button class="tab" role="tab" aria-selected="false" data-p="t8"><span class="tn">8</span> Shluky z kostry</button>
@@ -129,7 +129,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div class="btns"><button class="go" id="tGo">Spustit 2-opt</button><button class="go alt" id="tReset">Nová náhodná místa</button></div>
 <div class="status" id="tStatus"></div>
 <pre id="tspCode"></pre>
-<p class="soft">Místa jsou náhodné body. 2-opt najde dobrou trasu, ne zaručeně nejkratší. V nejhorším případě je pro n bodů v rovině delší než optimum až řádově log n / log log n krát (Chandra, Karloff a Tovey 1999; Brodowsky a Hougardy 2021). Odhad z kostry výše platí pro konkrétní spočtenou trasu.</p>
+<p class="soft">Místa jsou náhodné body. 2-opt najde dobrou trasu, ne zaručeně nejkratší. Trasa, kterou 2-opt už nezlepší, může být pro n bodů v rovině až řádově log n / log log n krát delší než optimum, ale ne víc (Chandra, Karloff a Tovey 1999; Brodowsky a Hougardy 2021). Odhad z minimální kostry, který se zobrazí po doběhnutí, platí jen pro právě spočtenou trasu.</p>
 </div>
 </section>
 
@@ -154,7 +154,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div class="soft" id="mkOut" style="min-height:42px;margin-top:6px"></div></div>
 <div>
 <h3>Kde se hromadí sdílená kola</h3>
-<div><span class="kind">Markovův řetězec, mocninná iterace</span> <span class="kind ok">jediné stacionární rozdělení π</span></div>
+<div><span class="kind">Markovův řetězec, mocninná metoda</span> <span class="kind ok">jediné stacionární rozdělení π</span></div>
 <p>Smyšlený příklad: sdílené kolo se půjčuje a vrací na sedmi stanovištích. Stav řetězce je stanoviště, na kterém kolo stojí. Hrana udává pravděpodobnost, že příští jízda z jednoho stanoviště skončí na druhém. Pravděpodobnosti na hranách vycházejících z jednoho stavu dávají v součtu 1.</p>
 <p>V Markovově řetězci závisí příští stav jen na současném. Náhodný chodec představuje jedno kolo a v každém kroku přejde podle těchto pravděpodobností. Podíl jeho návštěv se blíží stacionárnímu rozdělení π, které jeden krok řetězce nezmění: π = πP. Udává, jaký podíl jízd dlouhodobě končí na kterém stanovišti.</p>
 <div class="btns"><button class="go" id="mkGo">Pustit chodce</button><button class="go alt" id="mkFast">Zrychlit</button><button class="go alt" id="mkReset">Znovu</button></div>
@@ -163,7 +163,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div class="key"><span><span class="dot" style="background:var(--a)"></span>podíl návštěv chodce</span><span><span class="dot" style="background:var(--b);border-radius:2px;width:4px"></span>stacionární rozdělení π</span></div>
 </div>
 <div class="mk-row2">
-<h4>Mocninná iterace: π<sub>t+1</sub> = π<sub>t</sub> P</h4>
+<h4>Mocninná metoda: π<sub>t+1</sub> = π<sub>t</sub> P</h4>
 <div class="btns"><button class="go" id="mkStep">Krok</button><button class="go alt" id="mkPlay">Přehrát</button><button class="go alt" id="mkPReset">Znovu</button></div>
 <div class="mk-wrap"><table class="mk-t" id="mkTab" aria-label="Přechodová matice P, vektor před krokem a po kroku"></table></div>
 <div class="status" id="mkPStat" style="min-height:48px"></div>
@@ -173,7 +173,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <p>Přechodová matice P má v řádku pravděpodobnosti přechodů z jednoho stavu, každý řádek má součet 1. Sloupec vlevo od matice je rozdělení π<sub>t</sub>, řádek pod ní π<sub>t+1</sub> a poslední řádek stacionární rozdělení π. Na začátku je celá pravděpodobnost π<sub>0</sub> ve stavu Nádraží.</p>
 <p>Složka π<sub>t+1</sub> je součet složek π<sub>t</sub> vynásobených prvky příslušného sloupce matice P. Kliknutí na složku π<sub>t+1</sub> tento sloupec a použité složky π<sub>t</sub> zvýrazní.</p>
 <p>Posloupnost π<sub>t</sub> konverguje ke stejnému π, ke kterému se blíží podíly návštěv chodce. Stačí k tomu, aby se z každého stavu dalo dostat do každého a řetězec nebyl periodický.</p>
-<p>PageRank je stacionární rozdělení náhodné procházky po grafu webových odkazů s náhodným skokem (teleportací). Skok zaručuje, že je toto rozdělení jediné a že k němu mocninná iterace konverguje.</p>
+<p>PageRank je stacionární rozdělení náhodné procházky po grafu webových odkazů s náhodným skokem (teleportací). Skok zaručuje, že je toto rozdělení jediné a že k němu mocninná metoda konverguje.</p>
 <pre id="mkCode"></pre>
 <p class="soft">Stanoviště i pravděpodobnosti jsou smyšlené, nejde o naměřená data.</p>
 </div>
@@ -184,7 +184,7 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 <div class="key" id="sKey" style="visibility:hidden"><span><span class="dot" style="background:var(--a)"></span>ve skutečnosti odešel s trenérem</span><span><span class="dot" style="background:var(--b)"></span>ve skutečnosti zůstal s předsedou</span></div></div>
 <div>
 <h3>Předpověď rozpadu klubu</h3>
-<div><span class="kind">spektrální metoda, mocninná iterace</span> <span class="kind h">heuristika: dělení podle vlastního vektoru</span></div>
+<div><span class="kind">spektrální shlukování, mocninná metoda</span> <span class="kind h">heuristika: dělení podle vlastního vektoru</span></div>
 <p>Trenér a předseda téhož karate klubu se pohádali a klub se rozdělil na dva. Antropolog Wayne Zachary měl zaznamenaná přátelství z doby před rozpadem.</p>
 <p>Každý člen nejprve dostane náhodnou vodorovnou polohu. Pak se opakuje jednoduchý krok: každý se posune kousek ke svým přátelům a celá řada se vycentruje a natáhne zpět na stejnou šířku. Poloha se ustálí na takzvaném Fiedlerově vektoru Laplaceovy matice. Algoritmus o sporu nic neví, zná jen přátelství.</p>
 <div class="btns"><button class="go" id="sGo">Spustit iteraci</button><button class="go alt" id="sShow" disabled>Ukázat skutečnost</button><button class="go alt" id="sReset">Znovu</button></div>
@@ -240,12 +240,12 @@ text{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 </section>
 
 <section class="panel" id="t6" hidden>
-<div><svg id="t6svg" viewBox="0 0 600 430" aria-label="Mezilehlost ve sňatkové síti florentských rodin"></svg>
-<div class="key"><span><span class="dot" style="background:var(--b)"></span>právě zkoumaná dvojice rodin</span><span><span class="dot" style="background:var(--hl)"></span>její nejkratší cesty</span><span><span class="dot" style="background:var(--a)"></span>nasčítaná mezilehlost (velikost kroužku)</span></div></div>
+<div><svg id="t6svg" viewBox="0 0 600 430" aria-label="Betweenness ve sňatkové síti florentských rodin"></svg>
+<div class="key"><span><span class="dot" style="background:var(--b)"></span>právě zkoumaná dvojice rodin</span><span><span class="dot" style="background:var(--hl)"></span>její nejkratší cesty</span><span><span class="dot" style="background:var(--a)"></span>nasčítaná betweenness (velikost kroužku)</span></div></div>
 <div>
 <h3>Prostředníci mezi florentskými rodinami</h3>
-<div><span class="kind">BFS ze všech vrcholů (Brandesův algoritmus)</span> <span class="kind ok">přesný: mezilehlost všech vrcholů</span></div>
-<p>Mezilehlost (betweenness) rodiny udává, kolik nejkratších cest mezi dvojicemi ostatních rodin přes ni vede. Má-li dvojice několik stejně krátkých cest, dostane každá rodina jen podíl cest, na kterých leží.</p>
+<div><span class="kind">BFS ze všech vrcholů (Brandesův algoritmus)</span> <span class="kind ok">přesný: betweenness všech vrcholů</span></div>
+<p>Betweenness (mezilehlost) rodiny udává, kolik nejkratších cest mezi dvojicemi ostatních rodin přes ni vede. Má-li dvojice několik stejně krátkých cest, dostane každá rodina jen podíl cest, na kterých leží.</p>
 <p>Animace prochází všechny dvojice rodin, zvýrazní jejich nejkratší cesty a přičte podíly rodinám uvnitř cest.</p>
 <div class="btns"><button class="go" id="t6Go">Spustit</button><button class="go alt" id="t6Reset">Znovu</button></div>
 <div class="status" id="t6Status"></div>
@@ -598,7 +598,7 @@ function tStatus() {
   else st.innerHTML = '<b>Hotovo po ' + tMoves + ' zlepšeních.</b> Trasa je ' + (tL0 / tLen()).toFixed(1).replace('.', ',') + 'krát kratší než náhodná a nemá ' +
     (crossings() === 0 ? 'jediné křížení.' : 'skoro žádné křížení.') +
     ' Minimální kostra má délku ' + Math.round(100 * mstLen() / tLen()) + ' % této trasy a optimum je vždy delší než kostra, takže trasa je nejvýše o ' +
-    Math.round(100 * (tLen() / mstLen() - 1)) + ' % delší než nejkratší možná.';
+    Math.ceil(100 * (tLen() / mstLen() - 1)) + ' % delší než nejkratší možná.';
 }
 document.getElementById('tGo').onclick = () => {
   if (tAnim) return; if (tDone) { tSeed++; tInit(); }
@@ -961,7 +961,7 @@ n = sum(d <= D for d in vzd.values())    # ${R.cum[R.D]}`;
     }
     const m = Math.floor((fk - 1) / 2) + 1, step = S.step, back = step.path.filter(([k, d]) => d < 0);
     if (!S.pushed) {
-      let s = 'Cesta ' + m + ' z ' + n + ': prohledávání do šířky našlo nejkratší cestu ' + step.nodes.join(', ') + ', na které zbývá volné místo (žlutě). ';
+      let s = 'Cesta ' + m + ' ze ' + n + ': prohledávání do šířky našlo nejkratší cestu ' + step.nodes.join(', ') + ', na které zbývá volné místo (žlutě). ';
       back.forEach(([k]) => { s += 'Úsek z ' + E[k][1] + ' do ' + E[k][0] + ' vede proti směru silnice z ' + E[k][0] + ' do ' + E[k][1] +
         ', po které už ' + (few(step.before[k]) ? 'jedou ' : 'jede ') + aut(step.before[k]) + ' (oranžově). '; });
       st.innerHTML = s + 'Nejužší místo propustí ' + aut(step.push) + ' za minutu.';
@@ -1118,7 +1118,7 @@ rez, (S, T) = nx.minimum_cut(
       `<div class="track" style="height:10px;margin-bottom:3px"><div class="fill" style="width:${acc[v] / bMax * 100}%"></div></div>` +
       `<div class="track" style="height:10px"><div class="fill" style="width:${DEG[v] / dMax * 100}%;background:var(--b)"></div></div></div>` +
       `<span>${fmt(acc[v])} / ${DEG[v]}</span></div>`).join('') +
-      '<div class="key"><span><span class="dot" style="background:var(--a)"></span>mezilehlost</span><span><span class="dot" style="background:var(--b)"></span>stupeň (počet spojení sňatkem)</span></div>';
+      '<div class="key"><span><span class="dot" style="background:var(--a)"></span>betweenness</span><span><span class="dot" style="background:var(--b)"></span>stupeň (počet spojení sňatkem)</span></div>';
   }
   function step() {
     if (k >= NP) return;
@@ -1379,7 +1379,7 @@ for m in range(0, 526, 35):    # 2m/n od 0 do 3
           if (stage === 3 && c >= cut) line(i, j, { stroke: SOFT, 'stroke-width': 1.6 });
           else line(i, j, { stroke: stage === 3 && c === cut - 1 ? HL : SOFT, 'stroke-width': stage === 3 && c === cut - 1 ? 4 : 2, 'stroke-dasharray': '6 6' });
         });
-        head = stage === 3 ? 'odebrané nejdelší hrany: ' + cut + ' z ' + (NSHAPE - 1) : 'shluky: ' + NSHAPE;
+        head = stage === 3 ? 'odebrané nejdelší hrany: ' + cut + ' ze ' + (NSHAPE - 1) : 'shluky: ' + NSHAPE;
       }
     }
     for (let i = 0; i < D.n; i++) el('circle', { cx: S[i][0], cy: S[i][1], r: 3.6, fill: stage === 4 ? COL[D.comp[i]] : NODE, stroke: CARD, 'stroke-width': 1 }, svg);
@@ -1592,7 +1592,7 @@ assert np.allclose(P.sum(axis=1), 1)
 # na začátku vše ve stavu ${ST[0][0]}
 pi = np.array([1.0, ${Array(n - 1).fill('0').join(', ')}])
 for t in range(100):
-    pi = pi @ P        # mocninná iterace
+    pi = pi @ P        # mocninná metoda
 
 # levý vlastní vektor pro vlastní číslo 1
 w, V = np.linalg.eig(P.T)
